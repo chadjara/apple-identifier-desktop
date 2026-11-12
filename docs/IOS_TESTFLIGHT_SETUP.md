@@ -1,11 +1,11 @@
 # iPhone / TestFlight setup — browser only
 
-The current Tech Identifier bundle identifier in `app/src-tauri/tauri.conf.json` is **`com.cjaratech.techidentifier`**. Keep this exact value in both Apple's developer portal and App Store Connect.
+The current Tech Identifier bundle identifier in `app/src-tauri/tauri.conf.json` is **`com.chadjara.techidentifier`**. Keep this exact value in both Apple's developer portal and App Store Connect.
 
 ## 1. Apple identifiers (your action)
 
 - Sign in to [Apple Developer — Identifiers](https://developer.apple.com/account/resources/identifiers/list).
-- Register a new **App ID → App**, description `Tech Identifier`, **Explicit App ID**, bundle ID `com.cjaratech.techidentifier`.
+- Register a new **App ID → App**, description `Tech Identifier`, **Explicit App ID**, bundle ID `com.chadjara.techidentifier`.
 - Only enable capabilities you know the app needs.
 
 ## 2. Create the App Store Connect record (your action)
