@@ -1,0 +1,9 @@
+# Tech Identifier brand mark
+
+The master artwork is `tech-identifier-master.png`. The website serves optimized 128px WebP artwork, a 32px favicon, and a 180px Apple touch icon from `public/`. The original master remains unchanged and is retained for future app-icon exports.
+
+Generated with the built-in image tool using the user's attached Tech Identifier concept as a visual reference. The simplified concept retains the identification tag, laptop, phone, navy tile, and blue scan accents. It omits the circuitry, barcode, loop, scanning beam, and text; the existing website wordmark and slogan remain separate and unchanged.
+
+Generation prompt:
+
+Use case: logo-brand. Create a final, simplified app icon for Tech Identifier, inspired by the supplied reference image. Reference role: visual concept only. Produce a SINGLE ICON with NO text and NO wordmark. Preserve the core idea of identifying technology: a white identification tag containing a simple dark laptop screen and one small phone overlapping its lower-right corner. Use a dark navy rounded-square tile, a clean medium electric-blue outline, and just two simple blue scan-corner marks as optional accents. Remove ALL circuit traces, barcode lines, tag loop, glowing horizontal beam, neon glow, gradients, extruded/3D surfaces, shadows, and decorative detail. Elegant flat vector-like geometry, solid fills, generous negative space, bold readable silhouette, balanced consistent strokes. White tag has one small circular hole near its top; the phone is a plain rounded rectangle with a white screen, no tiny buttons. Tag should dominate the tile. Designed to remain recognizable as a 32px favicon and a macOS app icon. Square centered composition; rounded square fills about 90 percent of canvas with real transparency outside its rounded corners. Only navy, white, and blue; crisp edges. No Apple logo, no letters, no watermark. This is the actual production icon, not a mockup or presentation sheet.

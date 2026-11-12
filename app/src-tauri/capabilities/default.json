@@ -1,0 +1,19 @@
+{
+  "identifier": "default",
+  "description": "Local app window with no filesystem or network plugins.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://*"
+        }
+      ]
+    },
+    "clipboard-manager:allow-write-text"
+  ]
+}
