@@ -1,0 +1,94 @@
+name: Build Tech Identifier for iPhone TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_to_testflight:
+        description: Upload the signed IPA to TestFlight after building?
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  ios-device:
+    name: Signed iOS device build
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: app
+    env:
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      APPLE_API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
+      APPLE_API_KEY: ${{ vars.APPLE_API_KEY_ID }}
+    steps:
+      - name: Confirm Apple account details are configured
+        env:
+          APPLE_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+        run: |
+          if [[ -z "$APPLE_TEAM_ID" || -z "$APPLE_API_ISSUER" || -z "$APPLE_API_KEY" || -z "$APPLE_PRIVATE_KEY" ]]; then
+            echo "::error::Missing Apple signing settings. See docs/IOS_TESTFLIGHT_SETUP.md for GitHub variables and secret names."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Install JavaScript dependencies
+        run: npm ci
+      - name: Verify offline catalog
+        run: |
+          npm test
+          npm run build
+          node tests/worker.test.mjs
+      - name: Prepare temporary Apple API key
+        env:
+          APPLE_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+        run: |
+          KEY_PATH="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY}.p8"
+          printf '%s' "$APPLE_PRIVATE_KEY" > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          echo "APPLE_API_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+      - name: Initialize native iOS project
+        run: npm run tauri -- ios init --ci
+      - name: Update iOS icons
+        run: npm run icons
+      - name: Build a signed iPhone IPA
+        run: npm run tauri -- ios build --ci --export-method app-store-connect --build-number ${{ github.run_number }}
+      - name: Locate IPA
+        id: ipa
+        run: |
+          FILE="$(find src-tauri/gen/apple/build -type f -name '*.ipa' -print -quit)"
+          if [[ -z "$FILE" ]]; then
+            echo "::error::No signed IPA found. Inspect iOS build and signing logs."
+            exit 1
+          fi
+          echo "path=app/$FILE" >> "$GITHUB_OUTPUT"
+      - name: Upload IPA as private GitHub artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tech-Identifier-iOS-signed-${{ github.run_number }}
+          path: app/src-tauri/gen/apple/build/**/*.ipa
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload to App Store Connect for TestFlight
+        if: ${{ inputs.upload_to_testflight }}
+        uses: apple-actions/upload-testflight-build@v5
+        with:
+          app-path: ${{ steps.ipa.outputs.path }}
+          issuer-id: ${{ vars.APPLE_API_ISSUER }}
+          api-key-id: ${{ vars.APPLE_API_KEY_ID }}
+          api-private-key: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+      - name: Remove temporary signing key
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/AuthKey_${APPLE_API_KEY}.p8"
