@@ -2,11 +2,11 @@
 
 **Private source repository:** `chadjara/apple-identifier-desktop`
 
-This is a **separate** desktop/mobile adaptation of the Tech Identifier website. The live ChatGPT Sites website is not modified by these GitHub changes.
+This is an **independent** Tech Identifier desktop/mobile application. Its Apple Bundle ID is `com.chadjara.techidentifier`; it does not require CJaraTech or its domain. The source website is not modified by these GitHub changes.
 
 ## Status
 
-The November 12, 2026 export has been reviewed, and a curated `app/` source upload is ready. The native source files must still be uploaded through the GitHub browser before the first GitHub Actions build can run. **No signed installer or App Store IPA has been produced yet.**
+The November 12, 2026 export is uploaded under `app/`. GitHub Actions successfully built an **unsigned Apple Silicon macOS test DMG**. No signed/notarized macOS release or iPhone TestFlight IPA has been produced yet. The Bundle ID was subsequently changed for independent future builds.
 
 ## Offline catalog
 
@@ -34,7 +34,7 @@ The **macos-universal** option makes an Intel + Apple Silicon build. The **ios-s
 
 ## Release prerequisites
 
-Before publishing downloads on CJaraTech: validate on a real Mac with Wi-Fi off, test search and reference links, choose signing/notarization for the downloadable Mac app, and review third-party licenses, branding, accessibility, and App Store rules. A physical iOS/TestFlight build requires Apple Developer signing and provisioning. Keep credentials only in secure developer tooling or GitHub Actions secrets, never in this repository.
+Before publishing standalone Mac downloads: validate on a real Mac with Wi-Fi off, test search and reference links, choose signing/notarization for the downloadable Mac app, and review third-party licenses, branding, accessibility, and App Store rules. A physical iOS/TestFlight build requires Apple Developer signing and provisioning. Keep credentials only in secure developer tooling or GitHub Actions secrets, never in this repository.
 
 Original exported `site-source/` should remain in your archival ZIP; it is not needed for this Tauri build.
 
