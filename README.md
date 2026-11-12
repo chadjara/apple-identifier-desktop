@@ -1,24 +1,41 @@
-# Apple Identifier Desktop
+# Tech Identifier — Offline macOS and iOS
 
-**Apple Identifier — The Unofficial Apple Directory**
+**Private source repository:** `chadjara/apple-identifier-desktop`
 
-Private development repository for turning the existing Apple Identifier website into a standalone **macOS desktop application** that searches a bundled Apple device catalog without internet access.
+This is a **separate** desktop/mobile adaptation of the Tech Identifier website. The live ChatGPT Sites website is not modified by these GitHub changes.
 
 ## Status
-**Initial setup complete; source export pending.** This repository does **not** yet contain the live website's source code or database, so there is no working installer or offline build yet.
 
-## Goals
-- Keep the existing ChatGPT Sites website unchanged.
-- Reuse the existing UI, search functionality, and verified Apple model information.
-- Bundle the actual device catalog locally, with no online lookups required for search.
-- Use Tauri for the desktop package and GitHub Actions for cloud builds.
-- Offer optional catalog updates when online, without breaking offline searching.
-- Eventually distribute the signed/notarized Mac installer from CJaraTech.
+The November 12, 2026 export has been reviewed, and a curated `app/` source upload is ready. The native source files must still be uploaded through the GitHub browser before the first GitHub Actions build can run. **No signed installer or App Store IPA has been produced yet.**
 
-See [docs/IMPORT_CHECKLIST.md](docs/IMPORT_CHECKLIST.md) for the required source export and the steps before an installer can be produced.
+## Offline catalog
 
-## Security
-Keep secrets, development certificates, private keys, and environment files out of the repository. Private GitHub repositories are not a substitute for secure secrets storage.
+- 1,622 device records and 306 part-number configurations.
+- One search box for hardware identifiers such as `A3473`, part numbers such as `MJW44LL/A`, EMC numbers, internal identifiers, and names.
+- Entire device catalog and local search worker bundled with the application.
+- No network required to identify a device; external source links optionally use the browser.
+- Catalog is a snapshot; monthly updates to the live Site do **not** automatically appear in an installed app.
 
-## Ownership and branding
-This is an independently developed Apple-device reference project; not an official Apple product. App Store-facing naming, artwork, data rights, and other review requirements need assessment before submission.
+## Browser-only upload
+
+1. Download `Tech-Identifier-GitHub-Upload.zip` from the ChatGPT conversation and **extract it** on the Mac. The ZIP contains exactly one folder, `app/`.
+2. Open this private repository in GitHub; select **Add file → Upload files**.
+3. Drag the extracted **app** folder onto GitHub's upload area. Confirm GitHub shows nested paths starting with `app/`, *not* `Tech-Identifier-GitHub-Upload/app/`.
+4. Confirm at least `app/package.json`, `app/package-lock.json`, `app/data/catalog.json`, `app/src-tauri/tauri.conf.json`, and `app/src/App.tsx`.
+5. Commit the upload to `main`. The old starter files in this repository do not need removal.
+
+## First cloud build
+
+Open **Actions → Build Tech Identifier (macOS / iOS Simulator) → Run workflow**. Choose **macos-apple-silicon** to test on a modern MacBook Pro.
+
+The workflow installs build dependencies on a GitHub-hosted Mac, verifies the catalog, builds the actual Tauri app, and uploads an **unsigned DMG** as a downloadable GitHub Actions artifact. This is a **test build**, not yet suited for public distribution: it is not Developer-ID signed or Apple notarized.
+
+The **macos-universal** option makes an Intel + Apple Silicon build. The **ios-simulator** option makes a Simulator-only artifact, **not** an installable iPhone app or TestFlight IPA.
+
+## Release prerequisites
+
+Before publishing downloads on CJaraTech: validate on a real Mac with Wi-Fi off, test search and reference links, choose signing/notarization for the downloadable Mac app, and review third-party licenses, branding, accessibility, and App Store rules. A physical iOS/TestFlight build requires Apple Developer signing and provisioning. Keep credentials only in secure developer tooling or GitHub Actions secrets, never in this repository.
+
+Original exported `site-source/` should remain in your archival ZIP; it is not needed for this Tauri build.
+
+For upload instructions, see [docs/UPLOAD_DESKTOP_FILES.md](docs/UPLOAD_DESKTOP_FILES.md).
