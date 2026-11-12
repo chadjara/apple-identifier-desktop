@@ -25,6 +25,7 @@ jobs:
       APPLE_API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
       APPLE_API_KEY: ${{ vars.APPLE_API_KEY_ID }}
     steps:
+      - uses: actions/checkout@v4
       - name: Confirm Apple account details are configured
         env:
           APPLE_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
@@ -33,7 +34,6 @@ jobs:
             echo "::error::Missing Apple signing settings. See docs/IOS_TESTFLIGHT_SETUP.md for GitHub variables and secret names."
             exit 1
           fi
-      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
