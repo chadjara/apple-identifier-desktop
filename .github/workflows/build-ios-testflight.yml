@@ -51,14 +51,53 @@ jobs:
           npm test
           npm run build
           node tests/worker.test.mjs
-      - name: Prepare temporary Apple API key
+      - name: Validate and prepare Apple API private key
         env:
           APPLE_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
         run: |
-          KEY_PATH="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY}.p8"
-          printf '%s' "$APPLE_PRIVATE_KEY" > "$KEY_PATH"
-          chmod 600 "$KEY_PATH"
-          echo "APPLE_API_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          import base64
+          import os
+          import pathlib
+          import re
+          import subprocess
+          import sys
+
+          def fail(message):
+              print(f"::error::{message}")
+              sys.exit(1)
+
+          raw = os.environ.get("APPLE_PRIVATE_KEY", "").strip()
+          if raw.startswith('"') and raw.endswith('"'):
+              raw = raw[1:-1]
+          raw = raw.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\r", "\n")
+          header = "-----BEGIN PRIVATE KEY-----"
+          footer = "-----END PRIVATE KEY-----"
+          if raw.count(header) != 1 or raw.count(footer) != 1:
+              fail("APPLE_API_PRIVATE_KEY must contain the actual Apple .p8 text with BEGIN PRIVATE KEY and END PRIVATE KEY lines. Replace the GitHub secret with the complete downloaded file contents.")
+          start = raw.find(header) + len(header)
+          end = raw.find(footer)
+          if end <= start:
+              fail("APPLE_API_PRIVATE_KEY appears incomplete. Re-copy the entire original .p8 file into GitHub Secrets.")
+          body = "".join(raw[start:end].split())
+          if not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", body):
+              fail("APPLE_API_PRIVATE_KEY contains invalid characters in the key data; use the original .p8 file.")
+          try:
+              base64.b64decode(body, validate=True)
+          except (ValueError, base64.binascii.Error):
+              fail("APPLE_API_PRIVATE_KEY contains invalid base64 key data; use the original .p8 file.")
+          normalized = header + "\n" + "\n".join(body[i:i+64] for i in range(0,len(body),64)) + "\n" + footer + "\n"
+          path = pathlib.Path(os.environ["RUNNER_TEMP"]) / ("AuthKey_" + os.environ["APPLE_API_KEY"] + ".p8")
+          path.write_text(normalized)
+          path.chmod(0o600)
+          verify = subprocess.run(["openssl", "pkey", "-in", str(path), "-noout"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          if verify.returncode != 0:
+              path.unlink(missing_ok=True)
+              fail("APPLE_API_PRIVATE_KEY is not a valid private key. Re-copy the full contents of the downloaded AuthKey_*.p8 file into the GitHub secret.")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write("APPLE_API_KEY_PATH=" + str(path) + "\n")
+          print("Apple API private key format validated successfully.")
+          PY
       - name: Initialize native iOS project
         run: npm run tauri -- ios init --ci
       - name: Update iOS icons
