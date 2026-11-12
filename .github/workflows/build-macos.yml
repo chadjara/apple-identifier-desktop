@@ -1,37 +1,102 @@
-name: Build Apple Identifier for macOS
+name: Build Tech Identifier (macOS / iOS Simulator)
+
 on:
   workflow_dispatch:
+    inputs:
+      platform:
+        description: "What should GitHub build?"
+        required: true
+        type: choice
+        default: macos-apple-silicon
+        options:
+          - macos-apple-silicon
+          - macos-universal
+          - ios-simulator
+
 permissions:
   contents: read
+
 jobs:
-  build:
-    name: macOS Apple Silicon and Intel
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15
-            target: aarch64-apple-darwin
-          - runner: macos-15-intel
-            target: x86_64-apple-darwin
+  macos:
+    name: macOS offline test app
+    if: ${{ inputs.platform == 'macos-apple-silicon' || inputs.platform == 'macos-universal' }}
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
-      - name: Install JavaScript dependencies
-        run: npm install --no-audit --no-fund
-      - name: Verify offline catalog search
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Restore dependencies
+        run: npm ci
+      - name: Test catalog and both model-number types
         run: npm test
-      - name: Build DMG installer
-        run: npm run tauri build -- --target ${{ matrix.target }} --bundles dmg
-      - name: Upload installer
+      - name: Compile frontend and test offline worker
+        run: |
+          npm run build
+          node tests/worker.test.mjs
+      - name: Build unsigned test installer
+        env:
+          TARGET_CHOICE: ${{ inputs.platform }}
+        run: |
+          if [[ "$TARGET_CHOICE" == "macos-universal" ]]; then
+            npm run tauri -- build --target universal-apple-darwin --bundles app,dmg --no-sign
+          else
+            npm run tauri -- build --target aarch64-apple-darwin --bundles app,dmg --no-sign
+          fi
+      - name: Upload unsigned macOS DMG
         uses: actions/upload-artifact@v4
         with:
-          name: apple-identifier-${{ matrix.target }}
-          path: src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+          name: Tech-Identifier-macOS-unsigned-${{ inputs.platform }}
+          path: app/src-tauri/target/**/release/bundle/dmg/*.dmg
           if-no-files-found: error
+          retention-days: 14
+
+  ios-simulator:
+    name: iOS Simulator test app (not iPhone IPA)
+    if: ${{ inputs.platform == 'ios-simulator' }}
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios-sim
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Restore dependencies
+        run: npm ci
+      - name: Test catalog and offline worker
+        run: |
+          npm test
+          npm run build
+          node tests/worker.test.mjs
+      - name: Initialize iOS Xcode project
+        run: npm run tauri -- ios init --ci
+      - name: Refresh app icons
+        run: npm run icons
+      - name: Build iOS Simulator app
+        run: npm run tauri -- ios build --target aarch64-sim --ci
+      - name: Package Simulator app
+        run: python3 scripts/package-ios.py
+      - name: Upload Simulator artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tech-Identifier-iOS-Simulator
+          path: app/ci-artifacts/*.zip
+          if-no-files-found: error
+          retention-days: 14
