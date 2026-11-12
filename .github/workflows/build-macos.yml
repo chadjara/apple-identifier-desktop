@@ -1,0 +1,37 @@
+name: Build Apple Identifier for macOS
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    name: macOS Apple Silicon and Intel
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            target: aarch64-apple-darwin
+          - runner: macos-15-intel
+            target: x86_64-apple-darwin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Install JavaScript dependencies
+        run: npm install --no-audit --no-fund
+      - name: Verify offline catalog search
+        run: npm test
+      - name: Build DMG installer
+        run: npm run tauri build -- --target ${{ matrix.target }} --bundles dmg
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: apple-identifier-${{ matrix.target }}
+          path: src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+          if-no-files-found: error
