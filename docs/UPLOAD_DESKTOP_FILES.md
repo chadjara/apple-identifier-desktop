@@ -8,7 +8,7 @@ The complete desktop project has been prepared from the exported Apple Identifie
 2. Double-click the ZIP in Finder to extract it. You do not need to install programming software.
 3. In GitHub, open [this private repository](https://github.com/chadjara/apple-identifier-desktop).
 4. Choose **Add file → Upload files**.
-5. Drag the **extracted folder** to the GitHub page, not the original ZIP. GitHub supports folder drag-and-drop; keep the paths such as `app/page.tsx`, `database/catalog.json`, and `src-tauri/tauri.conf.json`.
+5. In Finder, **open the extracted folder** and select its visible contents with **⌘A**, then drag that selection onto the GitHub upload page. Do **not** drag the enclosing folder or the ZIP, because the project must be at the repository root. The hidden `.github` workflow and `.gitignore` are already in the repository. Keep nested paths such as `app/page.tsx`, `database/catalog.json`, and `src-tauri/tauri.conf.json`.
 6. Check the upload list includes `database/catalog.json` and the Tauri files, then commit the files.
 7. After the upload, open **Actions → Build Apple Identifier for macOS → Run workflow**.
 8. Wait for the build to complete, then open its summary and download the desired artifact ZIP. Extract that to access the DMG.
