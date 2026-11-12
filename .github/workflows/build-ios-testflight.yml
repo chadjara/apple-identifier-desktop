@@ -125,6 +125,7 @@ jobs:
         uses: apple-actions/upload-testflight-build@v5
         with:
           app-path: ${{ steps.ipa.outputs.path }}
+          wait-for-processing: 'false'
           issuer-id: ${{ vars.APPLE_API_ISSUER }}
           api-key-id: ${{ vars.APPLE_API_KEY_ID }}
           api-private-key: ${{ secrets.APPLE_API_PRIVATE_KEY }}
