@@ -1,19 +1,30 @@
-# Upload the offline desktop app (no development software needed)
+# Upload Tech Identifier and build through GitHub (no local developer tools)
 
-## Status
-The complete desktop project has been prepared from the exported Apple Identifier source and active catalog. A Mac installer has **not** been built yet. Do not run this repository's workflow until the project files are uploaded.
+The updated November 12, 2026 export includes a Tauri 2 app for macOS and iOS and a complete bundled catalog. **Only `app/` is needed to build.** The original `site-source/` is preserved in your separate exported ZIP.
 
 ## Upload
-1. Download **Apple-Identifier-Desktop-Ready.zip** from the chat where it was generated.
-2. Double-click the ZIP in Finder to extract it. You do not need to install programming software.
-3. In GitHub, open [this private repository](https://github.com/chadjara/apple-identifier-desktop).
-4. Choose **Add file → Upload files**.
-5. In Finder, **open the extracted folder** and select its visible contents with **⌘A**, then drag that selection onto the GitHub upload page. Do **not** drag the enclosing folder or the ZIP, because the project must be at the repository root. The hidden `.github` workflow and `.gitignore` are already in the repository. Keep nested paths such as `app/page.tsx`, `database/catalog.json`, and `src-tauri/tauri.conf.json`.
-6. Check the upload list includes `database/catalog.json` and the Tauri files, then commit the files.
-7. After the upload, open **Actions → Build Apple Identifier for macOS → Run workflow**.
-8. Wait for the build to complete, then open its summary and download the desired artifact ZIP. Extract that to access the DMG.
 
-The archived source and catalog passed the export verifier. The desktop package's local search engine passed eight Node tests, but a native macOS app build/runtime test has not happened yet.
+1. Download **Tech-Identifier-GitHub-Upload.zip** from the ChatGPT response.
+2. Double-click it in Finder. You'll see one folder named **app**.
+3. Open [chadjara/apple-identifier-desktop](https://github.com/chadjara/apple-identifier-desktop) in your browser.
+4. Click **Add file → Upload files**.
+5. Drag the **app** folder onto the upload box. GitHub should retain its subfolders. Do **not** upload the ZIP itself or open the app folder and move its contents to the repo root.
+6. Confirm `app/package.json`, `app/package-lock.json`, `app/data/catalog.json`, `app/src/App.tsx`, and `app/src-tauri/tauri.conf.json` appear in the upload list.
+7. Choose **Commit changes** to the main branch. There are 58 source files, below GitHub's 100-files-per-upload browser limit.
 
-## Security and limitations
-The workflow runs an **ad-hoc-signed** test build; publishing to ordinary Mac users should wait until Developer ID signing and notarization are configured. The catalog is static in this version; the monthly live website update does not automatically update the installed app. Existing website content is unchanged.
+## First Mac build
+
+1. Select **Actions** at the top of the GitHub repository. If GitHub asks to enable Actions, review the prompt.
+2. Choose **Build Tech Identifier (macOS / iOS Simulator)** in the sidebar.
+3. Select **Run workflow**. Leave the dropdown at **macos-apple-silicon** and start it.
+4. After the workflow finishes successfully, open the run → **Artifacts** → **Tech-Identifier-macOS-unsigned-macos-apple-silicon**.
+5. Download the GitHub artifact ZIP and extract its **DMG**. It is a test installer, not a signed/notarized release.
+6. Run offline QA on a test Mac before public distribution.
+
+If the workflow fails, open its job logs and share the first actual error; no app will have been installed on your computer by the cloud build.
+
+## iOS and public release
+
+You may later choose **ios-simulator**, but that gives an Xcode Simulator app, not an iPhone IPA. Real iPhone installation/TestFlight/App Store submission requires signing, provisioning, and an Apple Developer account. A downloadable Mac DMG must be signed and notarized before distributing broadly from CJaraTech.
+
+The live website and its scheduled updates are not changed by these GitHub actions. The snapshot catalog in the binary is static.
