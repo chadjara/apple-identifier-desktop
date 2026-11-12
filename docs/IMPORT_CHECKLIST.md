@@ -26,6 +26,6 @@ This repository is a separate private workspace. **Do not alter the live ChatGPT
 4. Add a GitHub Actions build for macOS; test the build artifact.
 5. Test truly offline and fix missing dependencies.
 6. Set up signing/notarization for user-friendly distribution, when ready.
-7. Add downloadable installer to CJaraTech only after successful testing.
+7. Publish the standalone installer on a distribution site of your choosing only after successful testing and signing/notarization.
 
 Do not add a runnable GitHub Actions installer workflow until the real source and database are available. A placeholder app is not an export of Apple Identifier.
