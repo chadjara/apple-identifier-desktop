@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+  isMobile: true,
+  hasTouch: true,
+  deviceScaleFactor: 1,
+});
+const page = await context.newPage();
+page.on('pageerror', error => { console.error('Page error:', error.message); process.exitCode = 1; });
+
+async function waitFor(check, description) {
+  await page.waitForFunction(check, null, { timeout: 20000 }).catch(error => {
+    throw new Error('Timed out: ' + description + '\n' + error.message);
+  });
+}
+
+async function checkModal(name) {
+  const dialog = page.locator('dialog.modal[open]');
+  await dialog.waitFor();
+  const dimensions = await dialog.evaluate(element => {
+    const r = element.getBoundingClientRect();
+    const close = element.querySelector('.modal-close').getBoundingClientRect();
+    const backdropFilter = getComputedStyle(element, '::backdrop').backdropFilter;
+    return { top: r.top, bottom: r.bottom, center: (r.top + r.bottom) / 2,
+      xRight: close.right, closeTop: close.top, backdropFilter };
+  });
+  assert(dimensions.top >= 14, name + ' overlaps the top phone safe area: ' + JSON.stringify(dimensions));
+  assert(dimensions.bottom <= 844 - 14, name + ' overlaps the bottom phone area: ' + JSON.stringify(dimensions));
+  assert(Math.abs(dimensions.center - 422) < 48, name + ' is not centered: ' + JSON.stringify(dimensions));
+  assert(dimensions.xRight < 390 && dimensions.closeTop >= 14, name + ' close icon is offscreen');
+  assert(dimensions.backdropFilter !== 'none', name + ' lost background blur');
+  return dialog;
+}
+
+try {
+  await page.goto('http://127.0.0.1:1420', { waitUntil: 'networkidle' });
+  const search = page.getByRole('textbox', { name: 'Search Apple devices' });
+  await search.waitFor();
+  const initial = await page.evaluate(() => ({
+    searchFont: parseFloat(getComputedStyle(document.querySelector('.search-form input')).fontSize),
+    shortcutHint: !!document.querySelector('.search-form kbd'),
+    zoomRestriction: /user-scalable=no|maximum-scale=1(?:[,"\s]|$)/.test(document.querySelector('meta[name="viewport"]').content),
+    layoutWidth: document.documentElement.scrollWidth,
+  }));
+  assert(initial.searchFont >= 16, 'Mobile search field triggers automatic iOS focus zoom');
+  assert(!initial.shortcutHint, 'Visible slash search shortcut hint was not removed');
+  assert(!initial.zoomRestriction, 'Manual pinch zoom must remain available');
+  assert(initial.layoutWidth <= 392, 'Page has horizontal overflow: ' + initial.layoutWidth);
+
+  await page.getByRole('button', { name: /Find my model number/i }).first().click();
+  await checkModal('Find my model number');
+  await page.locator('dialog.modal .modal-close').click();
+  await page.locator('dialog.modal[open]').waitFor({ state: 'detached' });
+
+  await page.getByRole('button', { name: 'Legal & licenses' }).click();
+  await checkModal('Legal and licenses');
+  await page.locator('dialog.modal .modal-scroll').evaluate(e => e.scrollTop = e.scrollHeight);
+  await page.locator('dialog.modal .modal-close').click();
+  await page.locator('dialog.modal[open]').waitFor({ state: 'detached' });
+
+  await page.getByRole('button', { name: 'Browse catalog' }).click();
+  await page.locator('.filter-bar button', { hasText: 'iPhone' }).click();
+  await search.fill('A3240');
+  await waitFor(() => [...document.querySelectorAll('.device-card h3')].some(e => e.textContent.includes('MacBook Air')), 'finding a Mac after browsing iPhone');
+  assert.equal((await page.locator('.filter-bar button.selected').first().textContent()).trim(), 'All devices', 'Old family filter blocked a new search');
+  assert.equal(await page.locator('.sort-label select').inputValue(), 'relevance', 'New query must reset sort order');
+  assert.equal(await page.locator('.device-card').first().locator('h3').textContent(), 'MacBook Air (13-inch, M4, 2025)');
+  await page.locator('.search-submit').click();
+  assert.equal(await search.evaluate(e => document.activeElement === e), false, 'Submitting search must not force input focus');
+
+  await page.locator('.device-card').first().click();
+  await waitFor(() => !!document.querySelector('dialog.modal[open] .detail-top h2'), 'opening device details');
+  await checkModal('Device details');
+  await page.locator('dialog.modal .modal-scroll').evaluate(e => e.scrollTop = e.scrollHeight);
+  await page.locator('dialog.modal .modal-close').click();
+  await page.locator('dialog.modal[open]').waitFor({ state: 'detached' });
+
+  await page.locator('.sort-label select').selectOption('newest');
+  await search.fill('A3472');
+  await waitFor(() => [...document.querySelectorAll('.device-card h3')].some(e => e.textContent.includes('iPhone 18 Pro')), 'fresh iPhone lookup');
+  assert.equal(await page.locator('.sort-label select').inputValue(), 'relevance', 'Sort was not reset for fresh lookup');
+  assert.equal((await page.locator('.filter-bar button.selected').first().textContent()).trim(), 'All devices');
+  await page.locator('.device-card').first().click();
+  await waitFor(() => !!document.querySelector('dialog.modal[open] .detail-top h2'), 'opening new device details');
+  await checkModal('Second device details');
+  assert.match(await page.locator('dialog.modal .detail-top h2').textContent(), /iPhone 18 Pro/);
+  await page.locator('dialog.modal .modal-close').click();
+  await page.locator('dialog.modal[open]').waitFor({ state: 'detached' });
+
+  console.log('PASS: Mobile dialogs centered/closed, blur preserved, no input focus zoom, fresh identifier searches work.');
+} finally {
+  await browser.close();
+}
