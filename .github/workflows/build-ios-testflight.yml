@@ -26,6 +26,19 @@ jobs:
       APPLE_API_KEY: ${{ vars.APPLE_API_KEY_ID }}
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode 26 for App Store Connect compatibility
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.3'
+      - name: Verify Xcode and iOS SDK version
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          INSTALLED="$(xcrun --sdk iphoneos --show-sdk-version)"
+          if [[ "${INSTALLED%%.*}" -lt 26 ]]; then
+            echo "::error::Apple requires iOS 26 SDK or later for App Store Connect uploads."
+            exit 1
+          fi
       - name: Confirm Apple account details are configured
         env:
           APPLE_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
