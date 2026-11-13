@@ -113,6 +113,27 @@ jobs:
           PY
       - name: Initialize native iOS project
         run: npm run tauri -- ios init --ci
+      - name: Target iPhone only (no native iPad support)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("src-tauri/gen/apple/project.yml")
+          source = path.read_text(encoding="utf-8")
+          if re.search(r"(?m)^[ \\t]*TARGETED_DEVICE_FAMILY:", source):
+              raise SystemExit("Unexpected existing device-family setting; review the generated XcodeGen project before overriding it.")
+          pattern = r"(?m)^([ \\t]+)ENABLE_BITCODE:[ \\t]*false[ \\t]*$"
+          matches = list(re.finditer(pattern, source))
+          if len(matches) != 1:
+              raise SystemExit("Could not find the iOS application target settings in generated project.yml.")
+          match = matches[0]
+          source = source[:match.end()] + "\n" + match.group(1) + 'TARGETED_DEVICE_FAMILY: "1"' + source[match.end():]
+          path.write_text(source, encoding="utf-8")
+          print("Set TARGETED_DEVICE_FAMILY to 1 (iPhone only).")
+          PY
+          cd src-tauri/gen/apple
+          xcodegen generate --spec project.yml
       - name: Update iOS icons
         run: npm run icons
       - name: Make iOS app icons opaque (Apple validation 90717)
@@ -131,6 +152,28 @@ jobs:
             exit 1
           fi
           echo "path=app/$FILE" >> "$GITHUB_OUTPUT"
+      - name: Verify signed IPA targets iPhone only
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import plistlib
+          import re
+          import zipfile
+
+          ipas = list(Path("src-tauri/gen/apple/build").rglob("*.ipa"))
+          if len(ipas) != 1:
+              raise SystemExit(f"Expected exactly one signed IPA; found {len(ipas)}.")
+          with zipfile.ZipFile(ipas[0]) as archive:
+              candidates = [name for name in archive.namelist() if re.fullmatch(r"Payload/[^/]+\\.app/Info\\.plist", name)]
+              if len(candidates) != 1:
+                  raise SystemExit("Could not uniquely locate app Info.plist in signed IPA.")
+              info = plistlib.loads(archive.read(candidates[0]))
+          family = info.get("UIDeviceFamily")
+          if family != [1]:
+              print(f"::error::Expected UIDeviceFamily [1] (iPhone-only), but signed IPA declares {family!r}.")
+              raise SystemExit(1)
+          print(f"Verified signed IPA UIDeviceFamily = {family} (iPhone-only).")
+          PY
       - name: Upload IPA as private GitHub artifact
         uses: actions/upload-artifact@v4
         with:
