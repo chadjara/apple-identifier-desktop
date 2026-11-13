@@ -74,3 +74,21 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .detail-top .device-aura{width:80px;height:80px}
   .detail-top h2{font-size:23px}
 }
+
+
+/* Search instructions stay readable above the input at all device widths. */
+.search-guidance{
+  display:block;
+  width:100%;
+  max-width:540px;
+  margin-top:25px;
+  color:#42669a;
+  font-size:13px;
+  line-height:1.55;
+  overflow-wrap:break-word;
+}
+.search-guidance + .search-form{margin-top:9px}
+.compact .search-guidance{max-width:650px}
+@media(max-width:760px){
+  .search-guidance{font-size:14px;margin-top:23px}
+}
