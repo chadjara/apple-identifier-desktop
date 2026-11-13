@@ -20,3 +20,57 @@
 h1 em,h2 em,.brand-atlas{color:#0969da}.search-submit{background:#0969da}.search-submit:hover,.button:hover{background:#0754b0}.green-dot{background:#0878ff}.footer-links{flex-wrap:wrap}.license-copy{white-space:pre-wrap;font:10px/1.7 ui-monospace,monospace;color:var(--text);overflow-wrap:anywhere}.legal-notices h3{font-size:15px;margin:24px 0 12px}.legal-notices p{font-size:12px;margin:14px 0}.legal-notices details{border-top:1px solid var(--border);padding:16px 0}.legal-notices summary{cursor:pointer;font-size:12px;font-weight:600}.legal-notices .source-list{grid-template-columns:1fr;margin-top:16px}
 
 body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+
+/* iOS TestFlight QA: center all native dialogs inside the device safe area.
+   Keep the existing dimmed/blurred backdrop and real dialog focus handling. */
+.modal{
+  position:fixed;
+  inset:max(16px, env(safe-area-inset-top)) 0 max(16px, env(safe-area-inset-bottom));
+  margin:auto;
+  height:max-content;
+  max-height:calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)) - 24px);
+  overflow:hidden;
+}
+.modal-scroll{
+  max-height:inherit;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.modal-close{
+  top:12px;
+  right:12px;
+  width:44px;
+  height:44px;
+  padding:0;
+  z-index:10;
+  border:1px solid var(--border);
+  border-radius:50%;
+  touch-action:manipulation;
+}
+.modal-inner:not(.detail-body){padding-top:70px}
+.detail-top{padding-right:70px}
+.detail-top>div:last-child{min-width:0}
+.detail-top h2{overflow-wrap:anywhere}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.hero-copy,.section-heading>div,.results-section{min-width:0}
+.toast{bottom:max(20px, env(safe-area-inset-bottom))}
+
+@media(max-width:760px){
+  /* iOS automatically magnifies focused form controls smaller than 16px. */
+  .search-form input,.sort-label select,.admin-search input,
+  .edit-form input,.edit-form select,.edit-form textarea{font-size:16px}
+  .search-form{width:100%;min-width:0}
+  .search-form>svg{flex:0 0 19px}
+  .search-submit{width:44px;height:44px}
+  .clear-search{min-width:40px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .section-heading{flex-wrap:wrap}
+  .sort-label{min-width:unset}
+  .modal{width:calc(100% - 24px)}
+  .modal-inner:not(.detail-body){padding:70px 23px 30px}
+  .detail-top{padding:70px 20px 26px;gap:12px}
+  .detail-top .device-art{width:82px;height:90px}
+  .detail-top .device-aura{width:80px;height:80px}
+  .detail-top h2{font-size:23px}
+}
