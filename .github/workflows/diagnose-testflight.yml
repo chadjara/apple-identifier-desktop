@@ -1,0 +1,121 @@
+name: Diagnose Tech Identifier TestFlight uploads
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    name: Check Apple build upload processing states
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Query App Store Connect (read only)
+        env:
+          APPLE_API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
+          APPLE_API_KEY_ID: ${{ vars.APPLE_API_KEY_ID }}
+          APPLE_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+          APP_STORE_APP_ID: '6834168810'
+        shell: bash
+        run: |
+          node <<'NODE'
+          const crypto = require('node:crypto');
+          const fs = require('node:fs');
+
+          function b64json(o) { return Buffer.from(JSON.stringify(o)).toString('base64url'); }
+          const issuer = process.env.APPLE_API_ISSUER;
+          const kid = process.env.APPLE_API_KEY_ID;
+          const key = process.env.APPLE_PRIVATE_KEY;
+          const appId = process.env.APP_STORE_APP_ID;
+          if (!issuer || !kid || !key || !appId) {
+            console.error('::error::One or more Apple API variables or the private-key secret are missing.');
+            process.exit(1);
+          }
+          const header = b64json({ alg: 'ES256', kid, typ: 'JWT' });
+          const now = Math.floor(Date.now() / 1000);
+          const payload = b64json({ iss: issuer, iat: now, exp: now + 600, aud: 'appstoreconnect-v1' });
+          const signingInput = header + '.' + payload;
+          let jwt;
+          try {
+            const signature = crypto.sign('sha256', Buffer.from(signingInput), {
+              key: key.replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n'),
+              dsaEncoding: 'ieee-p1363'
+            });
+            jwt = signingInput + '.' + signature.toString('base64url');
+          } catch (error) {
+            console.error('::error::Unable to sign diagnostic request using APPLE_API_PRIVATE_KEY.');
+            process.exit(1);
+          }
+
+          const base = 'https://api.appstoreconnect.apple.com/v1/apps/' + encodeURIComponent(appId);
+          const endpoints = [
+            ['App identity', base + '?fields[apps]=name,bundleId'],
+            ['Build uploads', base + '/buildUploads?limit=40&sort=-uploadedDate'],
+            ['Processed builds', base + '/builds?limit=40']
+          ];
+          const output = [
+            '# Apple TestFlight upload diagnosis',
+            'Read-only query. No build was submitted or changed.',
+            ''
+          ];
+          let failed = false;
+          async function inspect(label, url) {
+            try {
+              const response = await fetch(url, {
+                headers: { Authorization: 'Bearer ' + jwt, Accept: 'application/json' }
+              });
+              const data = await response.json();
+              const lines = [];
+              lines.push('## ' + label + ' (HTTP ' + response.status + ')');
+              if (!response.ok) {
+                failed = true;
+                for (const error of (data.errors || [])) {
+                  lines.push('- Apple error: ' + [error.status, error.code, error.title, error.detail].filter(Boolean).join(' | ').slice(0, 1000));
+                }
+                if (!data.errors) lines.push('- Apple returned no structured error message');
+              } else if (label === 'App identity') {
+                const a = data.data?.attributes || {};
+                lines.push('- App name: ' + (a.name || '(missing)'));
+                lines.push('- Bundle ID: ' + (a.bundleId || '(missing)'));
+                if (a.bundleId && a.bundleId !== 'com.chadjara.techidentifier')
+                  lines.push('- WARNING: This app record has a different bundle ID from Tech Identifier');
+              } else {
+                const entries = data.data || [];
+                lines.push('- Number of items: ' + entries.length);
+                if (entries.length === 0)
+                  lines.push('- No ' + label.toLowerCase() + ' returned for this app record');
+                for (const item of entries) {
+                  const a = item.attributes || {};
+                  if (label === 'Build uploads') {
+                    lines.push('- Version ' + (a.cfBundleShortVersionString || '?') +
+                      ', build ' + (a.cfBundleVersion || '?') +
+                      ', uploaded ' + (a.uploadedDate || '?') +
+                      ', state ' + JSON.stringify(a.state || '(missing)').slice(0, 1300));
+                  } else {
+                    lines.push('- Build ' + (a.version || '?') +
+                      ', uploaded ' + (a.uploadedDate || '?') +
+                      ', processingState ' + (a.processingState || '?') +
+                      ', audience ' + (a.buildAudienceType || '?'));
+                  }
+                }
+              }
+              console.log(lines.join('\n'));
+              output.push(...lines, '');
+            } catch (error) {
+              failed = true;
+              const message = label + ': request failed (' + error.name + ')';
+              console.error('::error::' + message);
+              output.push('## ' + label, '- ' + message, '');
+            }
+          }
+
+          (async () => {
+            for (const [label, url] of endpoints) await inspect(label, url);
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, output.join('\n') + '\n');
+            if (failed) process.exitCode = 1;
+          })();
+          NODE
