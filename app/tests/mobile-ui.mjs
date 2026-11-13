@@ -49,6 +49,24 @@ try {
   assert(!initial.shortcutHint, 'Visible slash search shortcut hint was not removed');
   assert(!initial.zoomRestriction, 'Manual pinch zoom must remain available');
   assert(initial.layoutWidth <= 392, 'Page has horizontal overflow: ' + initial.layoutWidth);
+  const guidance = page.locator('label.search-guidance');
+  assert.equal(
+    (await guidance.textContent()).trim(),
+    'Search by model number, part number, or device name',
+    'Search types must be fully described outside the text input'
+  );
+  const guidanceLayout = await guidance.evaluate(element => {
+    const label = element.getBoundingClientRect();
+    const field = document.querySelector('.search-form').getBoundingClientRect();
+    return { left: label.left, right: label.right, bottom: label.bottom, fieldTop: field.top };
+  });
+  assert(guidanceLayout.left >= 0 && guidanceLayout.right <= 390, 'Search guidance extends off the iPhone screen');
+  assert(guidanceLayout.bottom < guidanceLayout.fieldTop, 'Search guidance is not above the field');
+  assert.equal(await search.getAttribute('placeholder'), 'Enter a number or name');
+  assert.equal(await page.getByText('That tiny number has a story.', { exact: false }).count(), 0);
+  assert.equal(await page.getByText('A FAMILY RESEMBLANCE', { exact: true }).count(), 0);
+  assert.equal(await page.getByText('Big ideas. Small devices. And everything in between.', { exact: true }).count(), 0);
+  assert.equal(await page.locator('.how-step h3').last().textContent(), 'Identify your Apple device.');
 
   await page.getByRole('button', { name: /Find my model number/i }).first().click();
   await checkModal('Find my model number');
