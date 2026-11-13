@@ -1,0 +1,50 @@
+name: Validate Tech Identifier mobile UI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/src/**'
+      - 'app/tests/mobile-ui.mjs'
+      - '.github/workflows/validate-mobile-ui.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mobile-ui:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install dependencies and compile
+        run: |
+          npm ci
+          npm test
+          npm run build
+          node tests/worker.test.mjs
+      - name: Set up mobile browser smoke tests
+        run: |
+          npm install --no-save playwright@^1.56.0
+          npx playwright install --with-deps chromium
+      - name: Start local test website
+        run: |
+          npm run dev -- --host 127.0.0.1 >/tmp/tech-identifier-vite.log 2>&1 &
+          for i in {1..45}; do
+            if curl --silent --fail http://127.0.0.1:1420/ >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/tech-identifier-vite.log
+          exit 1
+      - name: Verify clickable UI on a mobile viewport
+        run: node tests/mobile-ui.mjs
