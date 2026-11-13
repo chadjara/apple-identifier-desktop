@@ -64,9 +64,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Upstream copyright placeholder requiring clarification
+## Upstream copyright placeholder
 
-`ajbeaver/apple_data` currently ships the literal text `Copyright (c) 2026 [Your Name or Organization]`. **Do not silently replace it with a guessed name**, and do not claim Tech Identifier owns the upstream dataset. The original MIT license is reproduced as published. A clarification request was opened at https://github.com/ajbeaver/apple_data/issues/1. When the maintainer updates or clarifies it, synchronize this notice and the in-app Legal & licenses text, retaining the required attribution.
+`ajbeaver/apple_data` currently publishes the literal text `Copyright (c) 2026 [Your Name or Organization]` in its MIT license. It is not a field for Tech Identifier's company name, and it does not confer ownership of the dataset. To preserve the original license terms, the notice above is reproduced as published rather than assigning an unverified copyright holder. Any future upstream license change should be reviewed before being reflected here.
 
 ## Other reference evidence
 
