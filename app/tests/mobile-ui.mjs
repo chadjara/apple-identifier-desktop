@@ -62,7 +62,18 @@ try {
   });
   assert(guidanceLayout.left >= 0 && guidanceLayout.right <= 390, 'Search guidance extends off the iPhone screen');
   assert(guidanceLayout.bottom < guidanceLayout.fieldTop, 'Search guidance is not above the field');
-  assert.equal(await search.getAttribute('placeholder'), 'Enter a number or name');
+  assert.equal(await search.getAttribute('placeholder'), 'Enter a model number');
+  const placeholderFont = await search.evaluate(input => parseFloat(getComputedStyle(input, '::placeholder').fontSize));
+  assert(placeholderFont >= 14 && placeholderFont < 16, 'Mobile placeholder should be slightly smaller than typed text but readable: ' + placeholderFont);
+  const placeholderFits = await search.evaluate(input => {
+    const style = getComputedStyle(input, '::placeholder');
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.font = style.font;
+    const textWidth = ctx.measureText(input.placeholder).width;
+    return textWidth <= input.clientWidth;
+  });
+  assert(placeholderFits, 'Search placeholder is truncated in mobile input');
   assert.equal(await page.getByText('That tiny number has a story.', { exact: false }).count(), 0);
   assert.equal(await page.getByText('A FAMILY RESEMBLANCE', { exact: true }).count(), 0);
   assert.equal(await page.getByText('Big ideas. Small devices. And everything in between.', { exact: true }).count(), 0);
