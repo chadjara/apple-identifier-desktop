@@ -115,6 +115,11 @@ jobs:
         run: npm run tauri -- ios init --ci
       - name: Update iOS icons
         run: npm run icons
+      - name: Make iOS app icons opaque (Apple validation 90717)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/icon-venv"
+          "$RUNNER_TEMP/icon-venv/bin/python" -m pip install --quiet 'Pillow>=11,<13'
+          "$RUNNER_TEMP/icon-venv/bin/python" scripts/strip-ios-icon-alpha.py
       - name: Build a signed iPhone IPA
         run: npm run tauri -- ios build --ci --export-method app-store-connect --build-number ${{ github.run_number }}
       - name: Locate IPA
