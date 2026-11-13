@@ -92,3 +92,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:760px){
   .search-guidance{font-size:14px;margin-top:23px}
 }
+
+/* A slightly smaller placeholder fits on iPhone; keep typed text at 16px to prevent iOS focus zoom. */
+@media(max-width:760px){
+  .search-form input::placeholder{font-size:15px}
+}
