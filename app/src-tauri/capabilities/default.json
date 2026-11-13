@@ -10,7 +10,19 @@
       "identifier": "opener:allow-open-url",
       "allow": [
         {
-          "url": "https://*"
+          "url": "https://github.com/*"
+        },
+        {
+          "url": "https://support.apple.com/*"
+        },
+        {
+          "url": "https://regulatoryinfo.apple.com/*"
+        },
+        {
+          "url": "https://www.apple.com/*"
+        },
+        {
+          "url": "https://salesdownload.apple.com/*"
         }
       ]
     },
