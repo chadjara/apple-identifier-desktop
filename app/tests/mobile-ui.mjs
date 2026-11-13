@@ -103,6 +103,8 @@ try {
   await page.locator('.device-card').first().click();
   await waitFor(() => !!document.querySelector('dialog.modal[open] .detail-top h2'), 'opening device details');
   await checkModal('Device details');
+  assert.equal(await page.getByRole('button', { name: 'Copy device link' }).count(), 0, 'Legacy device-share link should not appear');
+  assert((await page.locator('dialog.modal .detail-sources a').count()) > 0, 'Source attribution links must remain visible');
   await page.locator('dialog.modal .modal-scroll').evaluate(e => e.scrollTop = e.scrollHeight);
   await page.locator('dialog.modal .modal-close').click();
   await page.locator('dialog.modal[open]').waitFor({ state: 'detached' });
