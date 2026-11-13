@@ -6,7 +6,7 @@ As of November 13, 2026. Independent app. Bundle ID: `com.chadjara.techidentifie
 - [x] Independent branding and Apple non-affiliation disclosure (the icon contains no Apple logo).
 - [x] Bundled offline search (no developer-hosted device lookup requests).
 - [x] Source links and AppleDB / apple_data MIT notices retained in the app.
-- [x] A read-only upstream licensing inquiry: https://github.com/ajbeaver/apple_data/issues/1; the upstream LICENSE placeholder is reproduced unchanged, not attributed to Tech Identifier.
+- [x] The upstream `apple_data` MIT copyright placeholder is reproduced unchanged, not attributed to Tech Identifier. No external contact is required to preserve the existing license text.
 - [x] In-app Privacy policy accessible from footer. Public-facing policy draft: `docs/APP_STORE_PRIVACY_POLICY.md`.
 - [x] Original source artwork, app icon, search-box readability, mobile modal and offline-catalog tests.
 - [x] TestFlight build pipeline, with Apple Silicon runner and proper iOS icon opacity.
@@ -15,7 +15,7 @@ As of November 13, 2026. Independent app. Bundle ID: `com.chadjara.techidentifie
 - [ ] **Public privacy URL.** Publish the exact reviewed privacy policy as a publicly readable HTTPS page, then enter that URL in App Store Connect → App Privacy. A private repository URL is not an acceptable public privacy-policy link.
 - [ ] **Public support URL + reliable contact.** Set up a working support page with a way for customers to contact the developer. Do not invent an email address. Add the URL to the product page. Confirm both privacy/support links open on an ordinary, signed-out browser.
 - [ ] **Privacy questionnaire.** Confirm the shipping build truly has no developer/third-party data collection (check native plugins and SDK changes), then answer App Privacy accurately. App Store/OS-level information handled solely by Apple is separate.
-- [ ] **MIT attribution.** Keep both original source notices; follow up on the `apple_data` holder placeholder. If upstream updates the legal notice, synchronize the verbatim new LICENSE across this repo and the in-app Legal & licenses screen. Do not overwrite upstream attribution with a guessed owner.
+- [ ] **MIT attribution.** Keep both original source notices. The `apple_data` copyright placeholder belongs to its upstream license, not the app developer. If upstream updates its legal notice, verify the change and synchronize the notice in this repo and the in-app Legal & licenses screen. Do not overwrite upstream attribution with a guessed owner.
 - [ ] **Dependency license audit.** Inventory deployed npm and Rust/Tauri dependencies and include required license/NOTICE files in the distribution. The MIT catalog notices alone do not discharge all compiled dependency obligations.
 - [ ] **Device record QA.** Spot-check representative A-model, part/order, EMC and ambiguous shared numbers. Confirm date and model facts, including records from community catalogs; do not advertise 100% completeness.
 - [ ] **External reference links.** Ensure referenced Apple Support, manufacturer, FCC and repository links still open and note that external internet access is optional. No copyrighted support-article text, unlicensed photos, product images or full regulatory documents may be republished merely because identifiers are factual.
