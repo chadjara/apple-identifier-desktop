@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "node --import tsx tests/catalog.test.ts",
+    "test": "node --import tsx tests/catalog.test.ts && node --import tsx tests/source-links.test.ts",
     "tauri": "tauri",
     "icons": "tauri icon assets/branding/tech-identifier-master.png",
     "import-catalog": "node --import tsx scripts/import-catalog.ts"
