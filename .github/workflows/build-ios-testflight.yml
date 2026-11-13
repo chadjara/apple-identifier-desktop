@@ -121,9 +121,9 @@ jobs:
 
           path = Path("src-tauri/gen/apple/project.yml")
           source = path.read_text(encoding="utf-8")
-          if re.search(r"(?m)^[ \\t]*TARGETED_DEVICE_FAMILY:", source):
+          if re.search(r"(?m)^[ \t]*TARGETED_DEVICE_FAMILY:", source):
               raise SystemExit("Unexpected existing device-family setting; review the generated XcodeGen project before overriding it.")
-          pattern = r"(?m)^([ \\t]+)ENABLE_BITCODE:[ \\t]*false[ \\t]*$"
+          pattern = r"(?m)^([ \t]+)ENABLE_BITCODE:[ \t]*false[ \t]*$"
           matches = list(re.finditer(pattern, source))
           if len(matches) != 1:
               raise SystemExit("Could not find the iOS application target settings in generated project.yml.")
@@ -164,7 +164,7 @@ jobs:
           if len(ipas) != 1:
               raise SystemExit(f"Expected exactly one signed IPA; found {len(ipas)}.")
           with zipfile.ZipFile(ipas[0]) as archive:
-              candidates = [name for name in archive.namelist() if re.fullmatch(r"Payload/[^/]+\\.app/Info\\.plist", name)]
+              candidates = [name for name in archive.namelist() if re.fullmatch(r"Payload/[^/]+\.app/Info\.plist", name)]
               if len(candidates) != 1:
                   raise SystemExit("Could not uniquely locate app Info.plist in signed IPA.")
               info = plistlib.loads(archive.read(candidates[0]))
