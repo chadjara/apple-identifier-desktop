@@ -86,6 +86,17 @@ try {
 
   await page.getByRole('button', { name: 'Legal & licenses' }).click();
   await checkModal('Legal and licenses');
+  assert.equal(await page.locator('dialog.modal details').count(), 3, 'Both catalog licenses and references must remain');
+  await page.locator('dialog.modal details').nth(1).locator('summary').click();
+  await page.getByText('The copyright placeholder in the license below', { exact: false }).waitFor();
+  assert((await page.locator('dialog.modal a[href="https://github.com/ajbeaver/apple_data"]').count()) > 0, 'Dataset provenance must remain linked');
+  await page.locator('dialog.modal .modal-scroll').evaluate(e => e.scrollTop = e.scrollHeight);
+  await page.locator('dialog.modal .modal-close').click();
+  await page.locator('dialog.modal[open]').waitFor({ state: 'detached' });
+
+  await page.getByRole('button', { name: 'Privacy policy' }).click();
+  await checkModal('Privacy policy');
+  await page.getByText('Searches and device lookups run on your device', { exact: false }).waitFor();
   await page.locator('dialog.modal .modal-scroll').evaluate(e => e.scrollTop = e.scrollHeight);
   await page.locator('dialog.modal .modal-close').click();
   await page.locator('dialog.modal[open]').waitFor({ state: 'detached' });
