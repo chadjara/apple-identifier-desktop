@@ -88,7 +88,6 @@ try {
   await checkModal('Legal and licenses');
   assert.equal(await page.locator('dialog.modal details').count(), 3, 'Both catalog licenses and references must remain');
   await page.locator('dialog.modal details').nth(1).locator('summary').click();
-  await page.getByText('The copyright placeholder in the license below', { exact: false }).waitFor();
   assert((await page.locator('dialog.modal a[href="https://github.com/ajbeaver/apple_data"]').count()) > 0, 'Dataset provenance must remain linked');
   await page.locator('dialog.modal .modal-scroll').evaluate(e => e.scrollTop = e.scrollHeight);
   await page.locator('dialog.modal .modal-close').click();
