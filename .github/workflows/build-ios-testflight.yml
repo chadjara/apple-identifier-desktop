@@ -15,7 +15,7 @@ permissions:
 jobs:
   ios-device:
     name: Signed iOS device build
-    runs-on: macos-15
+    runs-on: macos-15-intel
     defaults:
       run:
         working-directory: app
