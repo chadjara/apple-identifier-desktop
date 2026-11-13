@@ -102,6 +102,10 @@ try {
   await page.locator('dialog.modal .modal-close').click();
   await page.locator('dialog.modal[open]').waitFor({ state: 'detached' });
 
+  await page.getByRole('button', { name: 'The database' }).click();
+  await page.getByText('Clear about what’s known.').waitFor();
+  assert.equal(await page.getByText('Needs verification', { exact: true }).count(), 0, 'Misleading global verification category must not be shown');
+  assert((await page.getByText('Unverified EMC mappings', { exact: true }).count()) > 0, 'Detailed catalog uncertainty must remain disclosed');
   await page.getByRole('button', { name: 'Browse catalog' }).click();
   await page.locator('.filter-bar button', { hasText: 'iPhone' }).click();
   await search.fill('A3240');
