@@ -86,9 +86,11 @@ try {
 
   await page.getByRole('button', { name: 'Legal & licenses' }).click();
   await checkModal('Legal and licenses');
-  assert.equal(await page.locator('dialog.modal details').count(), 3, 'Both catalog licenses and references must remain');
+  assert.equal(await page.locator('dialog.modal details').count(), 2, 'Only the two required catalog license sections should remain');
   await page.locator('dialog.modal details').nth(1).locator('summary').click();
   assert((await page.locator('dialog.modal a[href="https://github.com/ajbeaver/apple_data"]').count()) > 0, 'Dataset provenance must remain linked');
+  assert((await page.locator('dialog.modal a[href="https://github.com/littlebyteorg/appledb"]').count()) > 0, 'AppleDB provenance must remain linked');
+  assert.equal(await page.locator('dialog.modal a[href*="fcc.report"]').count(), 0, 'No unnecessary regulatory mirror should appear in Legal & licenses');
   await page.locator('dialog.modal .modal-scroll').evaluate(e => e.scrollTop = e.scrollHeight);
   await page.locator('dialog.modal .modal-close').click();
   await page.locator('dialog.modal[open]').waitFor({ state: 'detached' });
@@ -119,6 +121,15 @@ try {
   await page.locator('dialog.modal .modal-close').click();
   await page.locator('dialog.modal[open]').waitFor({ state: 'detached' });
 
+  await search.fill('A1990');
+  await waitFor(() => [...document.querySelectorAll('.device-card h3')].some(e => e.textContent.includes('MacBook Pro')), 'find FCC-backed MacBook record');
+  await page.locator('.device-card').first().click();
+  await waitFor(() => !!document.querySelector('dialog.modal[open] .detail-top h2'), 'open MacBook source details');
+  assert.equal(await page.locator('dialog.modal .detail-sources a[href*="fcc.report"]').count(), 0, 'FCC mirror must not be linked from device details');
+  assert((await page.locator('dialog.modal .detail-sources a').count()) > 0, 'Other catalog attribution must remain');
+  await page.locator('dialog.modal .modal-close').click();
+  await page.locator('dialog.modal[open]').waitFor({ state: 'detached' });
+  
   await page.locator('.sort-label select').selectOption('newest');
   await search.fill('A3472');
   await waitFor(() => [...document.querySelectorAll('.device-card h3')].some(e => e.textContent.includes('iPhone 18 Pro')), 'fresh iPhone lookup');
