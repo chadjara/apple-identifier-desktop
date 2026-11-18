@@ -6,7 +6,12 @@ on:
     paths:
       - 'app/src/**'
       - 'app/tests/mobile-ui.mjs'
+      - 'app/tests/adaptive-ui.mjs'
       - '.github/workflows/validate-mobile-ui.yml'
+  pull_request:
+    paths:
+      - 'app/**'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
@@ -48,3 +53,6 @@ jobs:
           exit 1
       - name: Verify clickable UI on a mobile viewport
         run: node tests/mobile-ui.mjs
+      - name: Verify adaptive tablet and folding layouts
+        run: node tests/adaptive-ui.mjs
+
