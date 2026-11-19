@@ -6,9 +6,11 @@ Screenshots must be visually reviewed before App Store upload.
 import json
 from pathlib import Path
 import plistlib
+import re
 import struct
 import subprocess
 import time
+from PIL import Image, ImageStat
 
 BUNDLE = 'com.chadjara.techidentifier'
 OUTPUT = Path('screenshots')
@@ -62,25 +64,51 @@ for label, matches in targets:
         launch = run('xcrun', 'simctl', 'launch', udid, BUNDLE)
         # Let the native WKWebView render the bundled catalog and home screen.
         time.sleep(15)
+        displays = [None]
+        paths = []
         path = OUTPUT / f'{label}-home.png'
-        run('xcrun', 'simctl', 'io', udid, 'screenshot', '--type=png', str(path.resolve()))
-        raw = path.read_bytes()
-        if raw[:8] != b'\x89PNG\r\n\x1a\n':
-            raise ValueError('Simulator did not produce a PNG')
-        width, height = struct.unpack('>II', raw[16:24])
-        valid_sizes = ({(2064, 2752), (2752, 2064), (2048, 2732), (2732, 2048)} if label == 'iPad-13-inch'
-                       else {(1398, 2034), (2034, 1398), (2007, 2853), (2853, 2007)})
-        accepted = (width, height) in valid_sizes
-        report['captures'].append({'file': path.name, 'device': device['name'], 'runtime': runtime,
-                                   'width': width, 'height': height, 'accepted_dimensions': accepted,
-                                   'launch': launch})
-        if not accepted:
-            errors.append(f'{label}: {width}x{height} is not an expected App Store size; do not upload without review.')
-        print(f'Captured {path}: {width}x{height} on {device["name"]}', flush=True)
+        try:
+            run('xcrun', 'simctl', 'io', udid, 'screenshot', '--type=png', str(path.resolve()))
+            paths.append(path)
+        except subprocess.CalledProcessError as error:
+            # Multi-display simulators report the valid display IDs themselves.
+            displays = list(dict.fromkeys(re.findall(r'--display=([\w-]+)', error.output)))
+            if not displays:
+                raise
+            for display in displays:
+                path = OUTPUT / f'{label}-display-{display}-home.png'
+                run('xcrun', 'simctl', 'io', udid, 'screenshot', f'--display={display}', '--type=png', str(path.resolve()))
+                paths.append(path)
+        captured = 0
+        for path in paths:
+            with Image.open(path) as original:
+                rgb = original.convert('RGB')
+                width, height = rgb.size
+                if max(ImageStat.Stat(rgb).stddev) < 2:
+                    print(f'Skipping sleeping/blank display: {path}', flush=True)
+                    path.unlink()
+                    continue
+                # RGB removes alpha without resizing or altering the app layout.
+                rgb.save(path)
+            valid_sizes = ({(2064, 2752), (2752, 2064), (2048, 2732), (2732, 2048)} if label == 'iPad-13-inch'
+                           else {(1398, 2034), (2034, 1398), (2007, 2853), (2853, 2007)})
+            accepted = (width, height) in valid_sizes
+            report['captures'].append({'file': path.name, 'device': device['name'], 'runtime': runtime,
+                                       'width': width, 'height': height, 'accepted_dimensions': accepted,
+                                       'launch': launch})
+            captured += 1
+            if not accepted:
+                errors.append(f'{label}: {width}x{height} is not an expected App Store size; do not upload without review.')
+            print(f'Captured {path}: {width}x{height} on {device["name"]}', flush=True)
+        if not captured:
+            errors.append(f'{label}: no lit display was captured.')
     except (subprocess.SubprocessError, ValueError, OSError) as error:
-        errors.append(f'{label}: {error}')
+        errors.append(f'{label}: {error}: {getattr(error, "output", "")}')
     finally:
-        subprocess.run(['xcrun', 'simctl', 'shutdown', udid], capture_output=True)
+        try:
+            subprocess.run(['xcrun', 'simctl', 'shutdown', udid], capture_output=True, timeout=60)
+        except subprocess.TimeoutExpired:
+            errors.append(f'{label}: simulator shutdown timed out.')
 report['errors'] = errors
 (OUTPUT / 'capture-report.json').write_text(json.dumps(report, indent=2))
 if errors:

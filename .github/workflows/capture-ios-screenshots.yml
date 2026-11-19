@@ -60,7 +60,10 @@ jobs:
       - name: Build real simulator application
         run: npm run tauri -- ios build --ci --target aarch64-sim
       - name: Capture native simulator screens
-        run: python3 scripts/capture-ios-screenshots.py
+        run: |
+          python3 -m venv "$RUNNER_TEMP/screenshot-venv"
+          "$RUNNER_TEMP/screenshot-venv/bin/pip" install 'Pillow>=11,<13'
+          "$RUNNER_TEMP/screenshot-venv/bin/python" scripts/capture-ios-screenshots.py
       - name: Upload screenshots and capture report
         if: always()
         uses: actions/upload-artifact@v4
