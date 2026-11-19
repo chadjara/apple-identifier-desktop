@@ -2,7 +2,7 @@ name: Capture iPad and iPhone Duo screenshots
 
 on:
   push:
-    branches: [codex/simulator-screenshots]
+    branches: [codex/screenshot-six]
   workflow_dispatch:
 
 permissions:
@@ -39,6 +39,8 @@ jobs:
           npm test
           npm run build
           node tests/worker.test.mjs
+      - name: Prepare screenshot-only navigation
+        run: python3 scripts/prepare-screenshot-scenes.py
       - name: Initialize universal simulator project
         run: |
           npm run tauri -- ios init --ci
@@ -72,3 +74,4 @@ jobs:
           path: app/screenshots/
           if-no-files-found: warn
           retention-days: 30
+
