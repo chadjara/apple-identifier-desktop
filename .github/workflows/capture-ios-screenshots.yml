@@ -1,0 +1,74 @@
+name: Capture iPad and iPhone Duo screenshots
+
+on:
+  push:
+    branches: [codex/simulator-screenshots]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: xcode-27
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: app
+    env:
+      APPLE_DEVELOPMENT_TEAM: ${{ vars.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '27.1'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios-sim
+      - name: Install build tools
+        run: |
+          brew install xcodegen
+          npm ci
+      - name: Verify catalog and build frontend
+        run: |
+          npm test
+          npm run build
+          node tests/worker.test.mjs
+      - name: Initialize universal simulator project
+        run: |
+          npm run tauri -- ios init --ci
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path('src-tauri/gen/apple/project.yml')
+          source = path.read_text()
+          pattern = r'(?m)^([ \t]+)ENABLE_BITCODE:[ \t]*false[ \t]*$'
+          matches = list(re.finditer(pattern, source))
+          if len(matches) != 1 or 'TARGETED_DEVICE_FAMILY:' in source:
+              raise SystemExit('Unexpected generated target settings; refusing to guess.')
+          match = matches[0]
+          source = source[:match.end()] + '\n' + match.group(1) + 'TARGETED_DEVICE_FAMILY: "1,2"' + source[match.end():]
+          path.write_text(source)
+          PY
+          (cd src-tauri/gen/apple && xcodegen generate --spec project.yml)
+          npm run icons
+      - name: Build real simulator application
+        run: npm run tauri -- ios build --ci --target aarch64-sim
+      - name: Capture native simulator screens
+        run: |
+          python3 -m venv "$RUNNER_TEMP/screenshot-venv"
+          "$RUNNER_TEMP/screenshot-venv/bin/pip" install 'Pillow>=11,<13'
+          "$RUNNER_TEMP/screenshot-venv/bin/python" scripts/capture-ios-screenshots.py
+      - name: Upload screenshots and capture report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tech-Identifier-App-Store-Screenshots-${{ github.run_number }}
+          path: app/screenshots/
+          if-no-files-found: warn
+          retention-days: 30
