@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { chromium, devices } from 'playwright';
 
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({
   viewport: { width: 390, height: 844 },
+  userAgent: devices['iPhone 13'].userAgent,
+  permissions: ['clipboard-read', 'clipboard-write'],
   isMobile: true,
   hasTouch: true,
   deviceScaleFactor: 1,
@@ -78,6 +80,29 @@ try {
   assert.equal(await page.getByText('A FAMILY RESEMBLANCE', { exact: true }).count(), 0);
   assert.equal(await page.getByText('Big ideas. Small devices. And everything in between.', { exact: true }).count(), 0);
   assert.equal(await page.locator('.how-step h3').last().textContent(), 'Identify your Apple device.');
+
+  await page.locator('#serial-note').waitFor();
+  // Load the installed worker before disconnecting and pasting from the clipboard.
+  await search.fill('A3240');
+  await page.locator('.device-card').first().waitFor();
+  await context.setOffline(true);
+  try {
+    await page.evaluate(() => navigator.clipboard.writeText('  qt739 234 y5n  '));
+    await search.focus();
+    await search.press('ControlOrMeta+a');
+    await search.press('ControlOrMeta+v');
+    await page.getByText('iPod classic', {exact:true}).first().waitFor();
+    await search.fill('QT7392341ZH');
+    await page.getByText(/Possible matches for this serial number/).waitFor();
+    assert.equal(await page.locator('.device-card').count(), 3);
+    await search.fill('Q7T6MX2P9Z');
+    await page.getByText(/No reliable match/).waitFor();
+    assert.equal(await page.locator('.device-card').count(), 0);
+    assert.equal(new URL(page.url()).search, '');
+    await search.fill('');
+  } finally {
+    await context.setOffline(false);
+  }
 
   await page.getByRole('button', { name: /Find my model number/i }).first().click();
   await checkModal('Find my model number');

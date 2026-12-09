@@ -105,3 +105,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .search-form input::placeholder{font-size:15px}
 }
 
+
+#serial-note { margin-top: 8px; font-size: 13px; line-height: 1.45; }

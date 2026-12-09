@@ -1,9 +1,10 @@
 import type {Catalog,Device,Source,ProductConfiguration} from './catalog-types';
 import {families} from './catalog-types';
+import {legacyProductIds} from './legacy-serial';
 export const norm=(s:string)=>s.trim().toUpperCase().replace(/^EMC[\s:#-]*/,'').replace(/\s+/g,'');
 export function buildIndex(c:Catalog){const index=new Map<string,Set<number>>();const add=(value:string,n:number)=>{const key=norm(value);if(!index.has(key))index.set(key,new Set());index.get(key)!.add(n)};const positions=new Map(c.records.map((r,n)=>[r.id,n]));c.records.forEach((r,n)=>r.identifiers.forEach(i=>add(i.value,n)));for(const part of c.configurations||[]){const n=positions.get(part.deviceId);if(n!==undefined)add(part.partNumber,n)}return index}
 export function stats(c:Catalog){return {configurations:c.configurations?.length||0,records:c.records.length,identifiers:buildIndex(c).size,mappings:c.records.reduce((n,r)=>n+r.identifiers.length,0)+(c.configurations?.length||0),verified:c.records.filter(r=>r.verification==='apple').length,emc:c.records.flatMap(r=>r.identifiers).filter(i=>i.kind==='emc').length,unverified:c.records.flatMap(r=>r.identifiers).filter(i=>i.verification==='unverified').length,families:Object.fromEntries(families.map(f=>[f,c.records.filter(r=>r.family===f).length]))}}
-export function search(c:Catalog,index:Map<string,Set<number>>,q:string,family='',page=0,sort='relevance'){
+export function search(c:Catalog,index:Map<string,Set<number>>,q:string,family='',page=0,sort='relevance',allowSerial=false){
  const query=q.trim().slice(0,120),key=norm(query);let lookup=key;let exact=index.get(key);let match=exact?'exact':query?'text':'browse';
  // Only try a suffix omission as an identifier alias. Never strip regional
  // letters or invent a configuration from the characters of a part number.
@@ -17,6 +18,16 @@ export function search(c:Catalog,index:Map<string,Set<number>>,q:string,family='
   if(patternMatches.length){found=patternMatches;match='regional-pattern';}
   else {const tokens=query.toLowerCase().split(/\s+/);found=c.records.filter(r=>tokens.every(t=>(r.name+' '+r.chip+' '+r.type+' '+r.identifiers.map(i=>i.value).join(' ')).toLowerCase().includes(t)));}
  }else found=c.records;
+ if(allowSerial && query && !found.length){
+  const ids=legacyProductIds(q);
+  if(ids.length){
+   const candidates=c.records.filter(record=>ids.includes(record.id));
+   if(candidates.length===ids.length){
+    found=candidates;
+    match=ids.length>1?'serial-possible':'serial';
+   }
+  }
+ }
  if(family)found=found.filter(r=>r.family===family);
  if(sort==='newest'||!query)found=[...found].sort((a,b)=>b.released.localeCompare(a.released)||a.name.localeCompare(b.name));
  if(sort==='name')found=[...found].sort((a,b)=>a.name.localeCompare(b.name));
