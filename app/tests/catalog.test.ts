@@ -1,3 +1,5 @@
+import legacyProducts from '../data/legacy-products.json';
+import {legacyProductIds} from '../src/legacy-serial';
 import assert from 'node:assert/strict';
 import data from '../data/catalog.json';
 import {buildIndex,search,norm,stats,validateCatalog} from '../src/catalog-core';
@@ -37,3 +39,32 @@ for(const invalid of ['1ZH','QT7002341ZH','QT7542341ZH','QT7392I41ZH','F5KFA234L
 for(const original of ['A3240',' mjw 44ll /a ','MacBook Air M4','iPod shuffle','Mac16,12','EMC 3215']){
   assert.deepEqual(serialSearch(original),search(c,index,original));
 }
+
+const seenCodes = new Set<string>();
+for (const {models, codes} of legacyProducts) {
+  const expected = c.records.filter(record => models.includes(record.name));
+  assert(models.every(name => expected.some(record => record.name === name)));
+  for (const code of codes) {
+    assert(!seenCodes.has(code));
+    seenCodes.add(code);
+    const body = code.length === 3 ? 'QT939234' : 'F5KZ1234';
+    assert.deepEqual(legacyProductIds(body + code, c.records), expected.map(record => record.id));
+  }
+}
+assert.equal(seenCodes.size, 3682);
+assert.equal(serialSearch('qt9392343np').records[0].name, 'iPhone 3GS');
+assert.equal(serialSearch(' f5kz 1234 n72j ').records[0].name, 'iPhone 11');
+assert.equal(serialSearch('C02J1234DRVC').records[0].name, 'MacBook Air (13-inch, Mid 2012)');
+assert.equal(serialSearch('F5KN1234G5WQ').records[0].name, 'iPad Air 2 Wi-Fi + Cellular');
+const ambiguous = serialSearch('F5KV1234JCL6');
+assert.equal(ambiguous.match, 'serial-possible');
+assert.deepEqual(ambiguous.records.map(record => record.name).sort(), ['iPhone X (CDMA)', 'iPhone X (GSM)']);
+assert.equal(legacyProductIds('F5KV1234JCL6', ambiguous.records.slice(0, 1)).length, 0);
+assert.equal(serialSearch('Q7T6MXN72J').total, 0);
+assert.equal(serialSearch('F5KZ0234N72J').total, 0);
+assert.equal(search(c,index,'F5KZ1234N72J').total, 0);
+const spaced = serialSearch(' c 0 2 j 1 2 3 4 d r v c ');
+assert.equal(spaced.match, 'serial');
+assert.equal(spaced.total, 1);
+assert.equal(spaced.records[0].name, 'MacBook Air (13-inch, Mid 2012)');
+assert.equal(serialSearch('C 0 2 J 1 2 3 4 0 0 0 0').total, 0);

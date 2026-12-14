@@ -16,18 +16,30 @@ export function search(c:Catalog,index:Map<string,Set<number>>,q:string,family='
   const matches=(value:string)=>{const p=norm(value);if(!/XX/.test(p))return false;const re=new RegExp('^'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/XX/g,'[A-Z0-9]{1,3}')+'$');return re.test(key)||(!key.endsWith('/A')&&re.test(key+'/A'));};
   const patternMatches=c.records.filter(r=>r.identifiers.some(i=>i.kind==='product'&&matches(i.value)));
   if(patternMatches.length){found=patternMatches;match='regional-pattern';}
-  else {const tokens=query.toLowerCase().split(/\s+/);found=c.records.filter(r=>tokens.every(t=>(r.name+' '+r.chip+' '+r.type+' '+r.identifiers.map(i=>i.value).join(' ')).toLowerCase().includes(t)));}
- }else found=c.records;
- if(allowSerial && query && !found.length){
-  const ids=legacyProductIds(q);
-  if(ids.length){
-   const candidates=c.records.filter(record=>ids.includes(record.id));
-   if(candidates.length===ids.length){
-    found=candidates;
-    match=ids.length>1?'serial-possible':'serial';
+  else {
+   // A pasted serial can contain spaces between every character. Resolve a
+   // documented code before treating those characters as independent keywords.
+   const ids = allowSerial ? legacyProductIds(q, c.records) : [];
+   if (ids.length) {
+    const candidates = c.records.filter(record => ids.includes(record.id));
+    if (candidates.length === ids.length) {
+     found = candidates;
+     match = ids.length > 1 ? 'serial-possible' : 'serial';
+    }
+   } else {
+    const tokens = query.toLowerCase().split(/\s+/);
+    // Fragmented unknown serials can otherwise match unrelated cards by letter.
+    if (allowSerial && /^[A-Z0-9]{10,12}$/.test(key) && tokens.every(token => token.length <= 2)) {
+     tokens.splice(0, tokens.length, key.toLowerCase());
+    }
+    found = c.records.filter(record => {
+     const fields = [record.name, record.chip, record.type, ...record.identifiers.map(i => i.value)];
+     const searchable = fields.join(' ').toLowerCase();
+     return tokens.every(token => searchable.includes(token));
+    });
    }
   }
- }
+ }else found=c.records;
  if(family)found=found.filter(r=>r.family===family);
  if(sort==='newest'||!query)found=[...found].sort((a,b)=>b.released.localeCompare(a.released)||a.name.localeCompare(b.name));
  if(sort==='name')found=[...found].sort((a,b)=>a.name.localeCompare(b.name));

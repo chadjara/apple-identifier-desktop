@@ -54,7 +54,7 @@ try {
   const guidance = page.locator('label.search-guidance');
   assert.equal(
     (await guidance.textContent()).trim(),
-    'Search by model number, part number, or device name',
+    'Search by model number, part number, serial number, or device name',
     'Search types must be fully described outside the text input'
   );
   const guidanceLayout = await guidance.evaluate(element => {
@@ -92,7 +92,13 @@ try {
     await search.press('ControlOrMeta+a');
     await search.press('ControlOrMeta+v');
     await page.getByText('iPod classic', {exact:true}).first().waitFor();
+    await search.fill(' f5kz 1234 n72j ');
+    await page.locator('.device-card h3').filter({hasText:/^iPhone 11$/}).waitFor();
+    await search.fill('F5KV1234JCL6');
+    await page.getByText(/Possible matches for this serial number/).waitFor();
+    assert.equal(await page.locator('.device-card').count(), 2);
     await search.fill('QT7392341ZH');
+    await page.locator('.device-card h3').filter({hasText:/iPod shuffle/}).first().waitFor();
     await page.getByText(/Possible matches for this serial number/).waitFor();
     assert.equal(await page.locator('.device-card').count(), 3);
     await search.fill('Q7T6MX2P9Z');
@@ -111,8 +117,8 @@ try {
 
   await page.getByRole('button', { name: 'Legal & licenses' }).click();
   await checkModal('Legal and licenses');
-  assert.equal(await page.locator('dialog.modal details').count(), 2, 'Only the two required catalog license sections should remain');
-  await page.locator('dialog.modal details').nth(1).locator('summary').click();
+  assert.equal(await page.locator('dialog.modal details').count(), 3, 'Catalog and serial code licenses must be available');
+  await page.getByText('apple_data — MIT license', {exact:true}).click();
   assert((await page.locator('dialog.modal a[href="https://github.com/ajbeaver/apple_data"]').count()) > 0, 'Dataset provenance must remain linked');
   assert((await page.locator('dialog.modal a[href="https://github.com/littlebyteorg/appledb"]').count()) > 0, 'AppleDB provenance must remain linked');
   assert.equal(await page.locator('dialog.modal a[href*="fcc.report"]').count(), 0, 'No unnecessary regulatory mirror should appear in Legal & licenses');
