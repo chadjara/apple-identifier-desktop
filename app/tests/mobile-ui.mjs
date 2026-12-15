@@ -41,6 +41,17 @@ try {
   await page.goto('http://127.0.0.1:1420', { waitUntil: 'networkidle' });
   const search = page.getByRole('textbox', { name: 'Search Apple devices' });
   await search.waitFor();
+  const arrowOffset = await page.locator('.search-submit').evaluate(button => {
+    const icon = button.querySelector('svg');
+    const outer = button.getBoundingClientRect();
+    const inner = icon.getBoundingClientRect();
+    return {
+      x: (inner.left + inner.width / 2) - (outer.left + outer.width / 2),
+      y: (inner.top + inner.height / 2) - (outer.top + outer.height / 2),
+    };
+  });
+  assert(Math.abs(arrowOffset.x) <= 0.5 && Math.abs(arrowOffset.y) <= 0.5,
+    'Search arrow should be centered: ' + JSON.stringify(arrowOffset));
   const initial = await page.evaluate(() => ({
     searchFont: parseFloat(getComputedStyle(document.querySelector('.search-form input')).fontSize),
     shortcutHint: !!document.querySelector('.search-form kbd'),

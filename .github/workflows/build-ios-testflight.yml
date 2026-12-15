@@ -2,7 +2,7 @@ name: Build Tech Identifier for iPhone and iPad TestFlight
 
 on:
   push:
-    branches: [codex/ipad-duo-support]
+    branches: [codex/ipad-duo-support, codex/ios-search-arrow-testflight]
   workflow_dispatch:
     inputs:
       upload_to_testflight:
@@ -193,7 +193,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Upload to App Store Connect for TestFlight
-        if: ${{ inputs.upload_to_testflight }}
+        if: ${{ inputs.upload_to_testflight || (github.event_name == 'push' && github.ref == 'refs/heads/codex/ios-search-arrow-testflight') }}
         uses: apple-actions/upload-testflight-build@v5
         with:
           app-path: ${{ steps.ipa.outputs.path }}
