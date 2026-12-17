@@ -85,3 +85,30 @@ for(const [part,model] of [['MD389LL/A','Mac mini Server (Late 2012)'],['MCX44LL
 }
 assert.equal(search(c,index,'MJ2G4ZA/A').total,2);
 assert(search(c,index,'MR932LL/A').records.every(r=>r.name.includes('2018')));
+
+import {compatibilityFor, compatibilityFilter} from '../src/compatibility';
+const model = (name:string) => c.records.find(r=>r.name===name)!.id;
+const phone = model('iPhone 13 Pro');
+assert.equal(compatibilityFor(phone)?.original,'iOS 15.0');
+assert.deepEqual(compatibilityFor(phone)?.systems?.iOS,['15','16','17','18','26','27']);
+assert(!compatibilityFilter('iOS 14')!(phone));
+assert(!compatibilityFilter('iOS 19')!(phone));
+assert(compatibilityFilter('iOS 27.3')!(phone));
+assert(!compatibilityFilter('iOS 27.0')!(model('iPhone Duo')));
+assert(compatibilityFilter('iOS 27.1')!(model('iPhone Duo')));
+assert(!compatibilityFilter('iPadOS 27')!(model('iPad (8th generation) Wi-Fi')));
+assert(compatibilityFilter('macOS Golden Gate')!(model('Mac mini (M4, 2024)')));
+assert(!compatibilityFilter('macOS 14')!(model('Mac mini (M4, 2024)')));
+assert(compatibilityFilter('macOS 10.9')!(model('MacBook Pro (Retina, 15-inch, Mid 2014, Integrated graphics)')));
+assert.match(compatibilityFor(model('Apple Watch Ultra 4'))!.pairing!,/iPhone 11.*iOS 27/);
+assert(compatibilityFilter('firmware 9b47')!(model('AirPods Max 2')));
+assert(!compatibilityFor(model('Apple USB SuperDrive')));
+assert.equal(search(c,index,'iOS 27','Mac').total,0);
+assert.equal(search(c,index,'watchOS 27').match,'compatibility');
+for(const record of c.records){
+ const entry=compatibilityFor(record.id);
+ if(!entry) continue;
+ for(const q of [entry.original,entry.latest,entry.firmware && 'firmware '+entry.firmware]){
+  if(q)assert(compatibilityFilter(q)?.(record.id), record.name+' '+q);
+ }
+}

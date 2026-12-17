@@ -65,7 +65,7 @@ try {
   const guidance = page.locator('label.search-guidance');
   assert.equal(
     (await guidance.textContent()).trim(),
-    'Search by model number, part number, serial number, or device name',
+    'Search by model number, part number, serial number, device name, or OS version',
     'Search types must be fully described outside the text input'
   );
   const guidanceLayout = await guidance.evaluate(element => {
@@ -161,6 +161,8 @@ try {
   await page.locator('.device-card').first().click();
   await waitFor(() => !!document.querySelector('dialog.modal[open] .detail-top h2'), 'opening device details');
   await checkModal('Device details');
+  await page.locator('dialog .os-panel').getByText('Latest compatible').waitFor();
+  assert.match(await page.locator('dialog .os-panel').innerText(), /macOS 27/);
   assert.equal(await page.getByRole('button', { name: 'Copy device link' }).count(), 0, 'Legacy device-share link should not appear');
   assert((await page.locator('dialog.modal .detail-sources a').count()) > 0, 'Source attribution links must remain visible');
   await page.locator('dialog.modal .modal-scroll').evaluate(e => e.scrollTop = e.scrollHeight);
@@ -187,6 +189,14 @@ try {
   assert.match(await page.locator('dialog.modal .detail-top h2').textContent(), /iPhone 18 Pro/);
   await page.locator('dialog.modal .modal-close').click();
   await page.locator('dialog.modal[open]').waitFor({ state: 'detached' });
+
+  await search.fill('iOS 27.3');
+  await page.getByText(/Compatible devices/).first().waitFor();
+  await page.locator('.device-card').first().click();
+  const panel = page.locator('dialog .os-panel');
+  await panel.waitFor();
+  assert.match(await panel.innerText(), /iOS 27.3/);
+  assert(await panel.evaluate(e => e.scrollWidth <= e.clientWidth), 'Compatibility panel overflow');
 
   console.log('PASS: Mobile dialogs centered/closed, blur preserved, no input focus zoom, fresh identifier searches work.');
 } finally {

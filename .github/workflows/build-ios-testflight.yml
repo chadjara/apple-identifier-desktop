@@ -183,9 +183,9 @@ jobs:
               raise SystemExit("Full-screen-only mode prevents resizable iPad windows.")
           if info.get("ITSAppUsesNonExemptEncryption") is not False:
               raise SystemExit("Check the signed app encryption declaration.")
-          if info.get("CFBundleShortVersionString") != "1.1.0":
-              raise SystemExit("Expected release version 1.1.0.")
-          print(f"Verified universal IPA: device families {family}, iPad orientations, resizable windows, version 1.1.0.")
+          if info.get("CFBundleShortVersionString") != "1.2.0":
+              raise SystemExit("Expected release version 1.2.0.")
+          print(f"Verified universal IPA: device families {family}, iPad orientations, resizable windows, version 1.2.0.")
           PY
       - name: Upload to App Store Connect for TestFlight
         if: ${{ inputs.upload_to_testflight || (github.event_name == 'push' && github.ref == 'refs/heads/codex/ios-search-arrow-testflight') }}

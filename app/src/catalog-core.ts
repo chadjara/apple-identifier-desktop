@@ -1,3 +1,4 @@
+import {compatibilityFilter} from './compatibility';
 import type {Catalog,Device,Source,ProductConfiguration} from './catalog-types';
 import {families} from './catalog-types';
 import {legacyProductIds} from './legacy-serial';
@@ -11,7 +12,9 @@ export function search(c:Catalog,index:Map<string,Set<number>>,q:string,family='
  if(!exact&&key&&!key.endsWith('/A')&&/^[A-Z0-9]{5,9}$/.test(key)){const full=key+'/A';if(index.get(full)?.size===1){lookup=full;exact=index.get(full);match='suffix-alias';}}
  let found:Device[]=[];
  let configurations=(c.configurations||[]).filter(p=>norm(p.partNumber)===lookup);
- if(exact)found=[...exact].map(n=>c.records[n]);
+ const compatible = exact ? undefined : compatibilityFilter(query);
+ if(compatible){found=c.records.filter(r=>compatible(r.id));match='compatibility';}
+ else if(exact)found=[...exact].map(n=>c.records[n]);
  else if(key){
   const matches=(value:string)=>{const p=norm(value);if(!/XX/.test(p))return false;const re=new RegExp('^'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/XX/g,'[A-Z0-9]{1,3}')+'$');return re.test(key)||(!key.endsWith('/A')&&re.test(key+'/A'));};
   const patternMatches=c.records.filter(r=>r.identifiers.some(i=>i.kind==='product'&&matches(i.value)));
