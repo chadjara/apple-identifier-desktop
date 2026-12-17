@@ -68,3 +68,20 @@ assert.equal(spaced.match, 'serial');
 assert.equal(spaced.total, 1);
 assert.equal(spaced.records[0].name, 'MacBook Air (13-inch, Mid 2012)');
 assert.equal(serialSearch('C 0 2 J 1 2 3 4 0 0 0 0').total, 0);
+
+// Regional part patterns must work with actual market suffixes as well as xx.
+for (const device of c.records) {
+ for (const id of device.identifiers.filter(i=>i.kind==='product' && i.value.endsWith('xx/A'))) {
+  const regional=id.value.replace('xx','LL');
+  if(index.has(norm(regional))) continue; // A documented SKU takes precedence.
+  for(const q of [regional,regional.slice(0,-2).toLowerCase()]){
+   const result=search(c,index,q);
+   assert(result.records.some(r=>r.id===device.id),q+' should include '+device.name);
+  }
+ }
+}
+for(const [part,model] of [['MD389LL/A','Mac mini Server (Late 2012)'],['MCX44LL/A','Mac mini (M4 Pro, 2024)'],['MGDN4LL/A','MacBook Pro (14-inch, M5 Pro)']]){
+ assert.deepEqual(search(c,index,part).records.map(r=>r.name),[model]);
+}
+assert.equal(search(c,index,'MJ2G4ZA/A').total,2);
+assert(search(c,index,'MR932LL/A').records.every(r=>r.name.includes('2018')));
