@@ -58,22 +58,8 @@ jobs:
             return (await r.json()).data;
           }
           (async()=>{
-            for(let i=0;i<25;i++){
-              const [b]=await read('builds?filter[app]='+appId+'&filter[version]=1.1.0.21');
-              if(b){
-                console.log('Processing',b.attributes.processingState,'non-exempt encryption',b.attributes.usesNonExemptEncryption);
-                if(b.attributes.processingState==='VALID'){
-                  const d=await read('builds/'+b.id+'/buildBetaDetail');
-                  const groups=await read('betaGroups?filter[app]='+appId);
-                  const g=groups.find(x=>x.attributes.isInternalGroup&&x.attributes.name==='Personal Testing');
-                  const members=g?await read('betaGroups/'+g.id+'/relationships/builds?limit=100'):[];
-                  const assigned=members.some(x=>x.id===b.id);
-                  console.log('Beta status',d.attributes.internalBuildState,d.attributes.externalBuildState,'personal access',assigned);
-                  if(assigned&&d.attributes.internalBuildState==='IN_BETA_TESTING')return;
-                }
-              }
-              await new Promise(done=>setTimeout(done,15000));
-            }
-            throw Error('Internal assignment not confirmed');
+            const uploads=await read('apps/'+appId+'/buildUploads?limit=100');
+            const u=uploads.find(x=>x.attributes.cfBundleVersion==='1.1.0.21');
+            console.log('Upload result',JSON.stringify(u?.attributes.state)?.slice(0,900));
           })();
           NODE
