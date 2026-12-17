@@ -54,8 +54,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: app/package-lock.json
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-ios
@@ -185,13 +183,6 @@ jobs:
               raise SystemExit("Expected release version 1.1.0.")
           print(f"Verified universal IPA: device families {family}, iPad orientations, resizable windows, version 1.1.0.")
           PY
-      - name: Upload IPA as private GitHub artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Tech-Identifier-iOS-signed-${{ github.run_number }}
-          path: app/src-tauri/gen/apple/build/**/*.ipa
-          if-no-files-found: error
-          retention-days: 7
       - name: Upload to App Store Connect for TestFlight
         if: ${{ inputs.upload_to_testflight || (github.event_name == 'push' && github.ref == 'refs/heads/codex/ios-search-arrow-testflight') }}
         uses: apple-actions/upload-testflight-build@v5
