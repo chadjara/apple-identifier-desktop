@@ -73,7 +73,7 @@ jobs:
             if((await detail()).attributes.internalBuildState==='READY_FOR_BETA_TESTING')
               for(const group of groups.filter(g=>g.attributes.isInternalGroup)){
                 const r=await fetch('https://api.appstoreconnect.apple.com/v1/betaGroups/'+group.id+'/relationships/builds',{method:'POST',headers:{Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:JSON.stringify({data:[{type:'builds',id:current.id}]})});
-                console.log('assignment',r.status);
+                console.log('assignment',r.status,r.ok?'ok':(await r.json()).errors[0].detail);
               }
             console.log('internal status',(await detail()).attributes.internalBuildState);
           })();
