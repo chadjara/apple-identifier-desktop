@@ -58,13 +58,13 @@ jobs:
             return (await r.json()).data;
           }
           (async()=>{
-            const builds=await read('builds?filter[app]='+appId+'&filter[version]=20');
+            const app=(await read('apps?filter[bundleId]=com.chadjara.techidentifier'))[0]; console.log('app',app.id); const builds=await read('builds?filter[app]='+app.id+'&sort=-uploadedDate&limit=2'); const latest=await read('apps/'+app.id+'/buildUploads?sort=-uploadedDate&limit=2'); for(const u of latest)console.log('latest',JSON.stringify(u.attributes).slice(0,900));
             if(!builds.length){
               const uploads=await read('apps/'+appId+'/buildUploads?limit=40');
               console.log('upload state',JSON.stringify(uploads.find(x=>x.attributes.cfBundleVersion=='20')?.attributes.state)?.slice(0,700));return;
             }
             for(const b of builds){
-              console.log('processing',b.attributes.processingState,'expired',b.attributes.expired,'encryption',b.attributes.usesNonExemptEncryption);
+              console.log('processing',b.attributes.version,b.attributes.uploadedDate,b.attributes.processingState,'expired',b.attributes.expired,'encryption',b.attributes.usesNonExemptEncryption);
               const d=await read('builds/'+b.id+'/buildBetaDetail');
               console.log('beta states',d?.attributes?.internalBuildState,d?.attributes?.externalBuildState);
               const groups=await read('builds/'+b.id+'/betaGroups');
