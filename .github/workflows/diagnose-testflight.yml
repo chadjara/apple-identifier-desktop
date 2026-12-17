@@ -54,7 +54,7 @@ jobs:
           const base = 'https://api.appstoreconnect.apple.com/v1/apps/' + encodeURIComponent(appId);
           async function read(path) {
             const r=await fetch('https://api.appstoreconnect.apple.com/v1/'+path,{headers:{Authorization:'Bearer '+jwt}});
-            if(!r.ok){console.log(path.split('?')[0].split('/').at(-1),r.status);return []}
+            if(!r.ok){console.log((await r.json()).errors?.[0]?.code);console.log(path.split('?')[0].split('/').at(-1),r.status);return []}
             return (await r.json()).data;
           }
           (async()=>{
@@ -62,7 +62,12 @@ jobs:
             const current=builds.find(b=>b.attributes.version==='1.1.0.20');
             const old=builds.find(b=>b.attributes.version==='1.1.0.17');
             if(!current||!old||current.attributes.processingState!=='VALID'||current.attributes.usesNonExemptEncryption!==false)throw Error('Build check failed');
-            const groups=await read('betaGroups?filter[app]='+appId+'&filter[builds]='+old.id);
+            const all=await read('betaGroups?filter[app]='+appId);
+            const groups=[];
+            for(const g of all.filter(g=>g.attributes.isInternalGroup)){
+              const prior=await read('betaGroups/'+g.id+'/relationships/builds?limit=100');
+              if(prior.some(b=>b.id===old.id))groups.push(g);
+            }
             console.log('previous groups',groups.map(g=>g.attributes.isInternalGroup?'internal':'external'));
             const detail=()=>read('builds/'+current.id+'/buildBetaDetail');
             if((await detail()).attributes.internalBuildState==='READY_FOR_BETA_TESTING')
