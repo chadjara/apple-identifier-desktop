@@ -52,70 +52,23 @@ jobs:
           }
 
           const base = 'https://api.appstoreconnect.apple.com/v1/apps/' + encodeURIComponent(appId);
-          const endpoints = [
-            ['App identity', base + '?fields[apps]=name,bundleId'],
-            ['Build uploads', base + '/buildUploads?limit=40&sort=-uploadedDate'],
-            ['Processed builds', base + '/builds?limit=40']
-          ];
-          const output = [
-            '# Apple TestFlight upload diagnosis',
-            'Read-only query. No build was submitted or changed.',
-            ''
-          ];
-          let failed = false;
-          async function inspect(label, url) {
-            try {
-              const response = await fetch(url, {
-                headers: { Authorization: 'Bearer ' + jwt, Accept: 'application/json' }
-              });
-              const data = await response.json();
-              const lines = [];
-              lines.push('## ' + label + ' (HTTP ' + response.status + ')');
-              if (!response.ok) {
-                failed = true;
-                for (const error of (data.errors || [])) {
-                  lines.push('- Apple error: ' + [error.status, error.code, error.title, error.detail].filter(Boolean).join(' | ').slice(0, 1000));
-                }
-                if (!data.errors) lines.push('- Apple returned no structured error message');
-              } else if (label === 'App identity') {
-                const a = data.data?.attributes || {};
-                lines.push('- App name: ' + (a.name || '(missing)'));
-                lines.push('- Bundle ID: ' + (a.bundleId || '(missing)'));
-                if (a.bundleId && a.bundleId !== 'com.chadjara.techidentifier')
-                  lines.push('- WARNING: This app record has a different bundle ID from Tech Identifier');
-              } else {
-                const entries = data.data || [];
-                lines.push('- Number of items: ' + entries.length);
-                if (entries.length === 0)
-                  lines.push('- No ' + label.toLowerCase() + ' returned for this app record');
-                for (const item of entries) {
-                  const a = item.attributes || {};
-                  if (label === 'Build uploads') {
-                    lines.push('- Version ' + (a.cfBundleShortVersionString || '?') +
-                      ', build ' + (a.cfBundleVersion || '?') +
-                      ', uploaded ' + (a.uploadedDate || '?') +
-                      ', state ' + JSON.stringify(a.state || '(missing)').slice(0, 1300));
-                  } else {
-                    lines.push('- Build ' + (a.version || '?') +
-                      ', uploaded ' + (a.uploadedDate || '?') +
-                      ', processingState ' + (a.processingState || '?') +
-                      ', audience ' + (a.buildAudienceType || '?'));
-                  }
-                }
-              }
-              console.log(lines.join('\n'));
-              output.push(...lines, '');
-            } catch (error) {
-              failed = true;
-              const message = label + ': request failed (' + error.name + ')';
-              console.error('::error::' + message);
-              output.push('## ' + label, '- ' + message, '');
-            }
+          async function read(path) {
+            const r=await fetch('https://api.appstoreconnect.apple.com/v1/'+path,{headers:{Authorization:'Bearer '+jwt}});
+            if(!r.ok){console.log(path.split('?')[0].split('/').at(-1),r.status);return []}
+            return (await r.json()).data;
           }
-
-          (async () => {
-            for (const [label, url] of endpoints) await inspect(label, url);
-            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, output.join('\n') + '\n');
-            if (failed) process.exitCode = 1;
+          (async()=>{
+            const builds=await read('builds?filter[app]='+appId+'&filter[version]=20');
+            if(!builds.length){
+              const uploads=await read('apps/'+appId+'/buildUploads?limit=40');
+              console.log('upload state',JSON.stringify(uploads.find(x=>x.attributes.cfBundleVersion=='20')?.attributes.state)?.slice(0,700));return;
+            }
+            for(const b of builds){
+              console.log('processing',b.attributes.processingState,'expired',b.attributes.expired,'encryption',b.attributes.usesNonExemptEncryption);
+              const d=await read('builds/'+b.id+'/buildBetaDetail');
+              console.log('beta states',d?.attributes?.internalBuildState,d?.attributes?.externalBuildState);
+              const groups=await read('builds/'+b.id+'/betaGroups');
+              console.log('assigned groups',groups.map(g=>g.attributes.isInternalGroup?'internal':'external'));
+            }
           })();
           NODE
