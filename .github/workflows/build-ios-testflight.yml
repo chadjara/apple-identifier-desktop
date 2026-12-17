@@ -2,7 +2,7 @@ name: Build Tech Identifier for iPhone and iPad TestFlight
 
 on:
   push:
-    branches: [codex/ipad-duo-support]
+    branches: [codex/ipad-duo-support, codex/ios-search-arrow-testflight]
   workflow_dispatch:
     inputs:
       upload_to_testflight:
@@ -54,8 +54,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: app/package-lock.json
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-ios
@@ -145,6 +143,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/icon-venv"
           "$RUNNER_TEMP/icon-venv/bin/python" -m pip install --quiet 'Pillow>=11,<13'
           "$RUNNER_TEMP/icon-venv/bin/python" scripts/strip-ios-icon-alpha.py
+      - name: Carry forward the offline app's export compliance setting
+        run: plutil -replace ITSAppUsesNonExemptEncryption -bool NO src-tauri/gen/apple/tech-identifier_iOS/Info.plist
       - name: Build a signed universal iOS IPA
         run: npm run tauri -- ios build --ci --export-method app-store-connect --build-number ${{ github.run_number }}
       - name: Locate IPA
@@ -181,19 +181,14 @@ jobs:
               raise SystemExit("iPad must support all four orientations.")
           if info.get("UIRequiresFullScreen", False):
               raise SystemExit("Full-screen-only mode prevents resizable iPad windows.")
+          if info.get("ITSAppUsesNonExemptEncryption") is not False:
+              raise SystemExit("Check the signed app encryption declaration.")
           if info.get("CFBundleShortVersionString") != "1.1.0":
               raise SystemExit("Expected release version 1.1.0.")
           print(f"Verified universal IPA: device families {family}, iPad orientations, resizable windows, version 1.1.0.")
           PY
-      - name: Upload IPA as private GitHub artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Tech-Identifier-iOS-signed-${{ github.run_number }}
-          path: app/src-tauri/gen/apple/build/**/*.ipa
-          if-no-files-found: error
-          retention-days: 7
       - name: Upload to App Store Connect for TestFlight
-        if: ${{ inputs.upload_to_testflight }}
+        if: ${{ inputs.upload_to_testflight || (github.event_name == 'push' && github.ref == 'refs/heads/codex/ios-search-arrow-testflight') }}
         uses: apple-actions/upload-testflight-build@v5
         with:
           app-path: ${{ steps.ipa.outputs.path }}

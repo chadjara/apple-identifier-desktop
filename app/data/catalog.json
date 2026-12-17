@@ -1,7 +1,7 @@
 {
   "format": "apple-atlas-v1",
-  "version": "2026-11-12.2",
-  "updatedAt": "2026-11-12T17:00:00Z",
+  "version": "2026-12-17.1",
+  "updatedAt": "2026-12-17T16:45:00Z",
   "records": [
     {
       "id": "b3ca0b7972f2fac0",
@@ -23420,6 +23420,24 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MC250xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-102887"
+        },
+        {
+          "value": "MC560xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-102887"
+        },
+        {
+          "value": "MC561xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-102887"
         }
       ],
       "released": "2010-08-16",
@@ -23432,7 +23450,8 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-102887"
       ],
       "notes": ""
     },
@@ -24263,6 +24282,42 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MCYT4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
+        },
+        {
+          "value": "MDAP4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
+        },
+        {
+          "value": "MDAQ4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
+        },
+        {
+          "value": "MDAY4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
+        },
+        {
+          "value": "MU9D3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
+        },
+        {
+          "value": "MU9E3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
         }
       ],
       "released": "2024-11-08",
@@ -24275,9 +24330,10 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-102852"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "391911bfae9e6192",
@@ -24302,6 +24358,36 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MCX44xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
+        },
+        {
+          "value": "MCYT4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
+        },
+        {
+          "value": "MDAP4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
+        },
+        {
+          "value": "MDAQ4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
+        },
+        {
+          "value": "MDAY4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
         }
       ],
       "released": "2024-11-08",
@@ -24314,9 +24400,10 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-102852"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "59f34dd536a4b185",
@@ -24876,6 +24963,12 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MC815xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
         }
       ],
       "released": "2011-07-21",
@@ -24888,7 +24981,8 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-102852"
       ],
       "notes": ""
     },
@@ -24915,6 +25009,12 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MC816xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
         }
       ],
       "released": "2011-07-21",
@@ -24927,7 +25027,8 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-102852"
       ],
       "notes": ""
     },
@@ -24954,6 +25055,12 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MC936xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
         }
       ],
       "released": "2011-07-21",
@@ -24966,7 +25073,8 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-102852"
       ],
       "notes": ""
     },
@@ -24993,6 +25101,12 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MD387xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
         }
       ],
       "released": "2012-10-23",
@@ -25005,7 +25119,8 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-102852"
       ],
       "notes": ""
     },
@@ -25032,6 +25147,12 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MD389xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
         }
       ],
       "released": "2012-10-23",
@@ -25044,7 +25165,8 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-102852"
       ],
       "notes": ""
     },
@@ -25071,6 +25193,12 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MD388xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-102852"
         }
       ],
       "released": "2012-10-23",
@@ -25083,7 +25211,8 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-102852"
       ],
       "notes": ""
     },
@@ -28476,6 +28605,54 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MNWG3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MNW93xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MNWK3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MNWD3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MNWF3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MNW83xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MNWJ3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MNWC3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2023-01-24",
@@ -28490,9 +28667,10 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "d834ff0ef7da7c9d",
@@ -28523,6 +28701,42 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MPHE3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MPHF3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MPHG3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MPHH3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MPHJ3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MPHK3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2023-01-24",
@@ -28537,9 +28751,10 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "b4a52a511ccc840d",
@@ -28570,6 +28785,54 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MNWG3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MNW93xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MNWK3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MNWD3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MNWF3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MNW83xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MNWJ3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MNWC3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2023-01-24",
@@ -28584,9 +28847,10 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "748b7f70cb486716",
@@ -28689,6 +28953,42 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MPHE3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MPHF3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MPHG3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MPHH3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MPHJ3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MPHK3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2023-01-24",
@@ -28703,9 +29003,10 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "f5af46a9bdab6ca7",
@@ -28736,6 +29037,42 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MRX33xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRX43xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRX53xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRX63xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRX73xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRX83xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2023-11-09",
@@ -28750,9 +29087,10 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "880fdc267f2d996f",
@@ -28783,6 +29121,42 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MRW13xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRW23xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRW33xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRW43xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRW63xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRW73xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2023-11-09",
@@ -28797,9 +29171,10 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "3928e4ce736b5bcd",
@@ -28919,6 +29294,42 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MRX33xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRX43xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRX53xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRX63xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRX73xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRX83xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2023-11-07",
@@ -28933,9 +29344,10 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "65f384577f3e8f5a",
@@ -28966,6 +29378,42 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MRW13xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRW23xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRW33xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRW43xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRW63xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRW73xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2023-11-07",
@@ -28980,9 +29428,10 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "7f032fa8cac60eac",
@@ -29013,6 +29462,42 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MRX33xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRX43xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRX53xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRX63xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRX73xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRX83xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2023-11-09",
@@ -29027,9 +29512,10 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "dbc533176dea47b8",
@@ -29060,6 +29546,42 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MRW13xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRW23xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRW33xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRW43xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRW63xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MRW73xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2023-11-09",
@@ -29074,9 +29596,10 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "a0f92ed211da89c0",
@@ -29203,6 +29726,54 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MX2T3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2U3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2V3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2W3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2X3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2Y3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX303xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX313xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2024-11-08",
@@ -29217,9 +29788,10 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "2908114323fdaf0b",
@@ -29250,6 +29822,48 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MXE63xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2E3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2F3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2G3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2H3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2J3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2K3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2024-11-08",
@@ -29264,9 +29878,10 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "30fd2df0606c6143",
@@ -29297,6 +29912,54 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MX2T3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2U3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2V3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2W3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2X3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2Y3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX303xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX313xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2024-11-08",
@@ -29311,9 +29974,10 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "7dafee946f505c6a",
@@ -29344,6 +30008,48 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MXE63xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2E3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2F3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2G3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2H3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2J3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MX2K3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2024-11-08",
@@ -29358,9 +30064,10 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "a00ebbf877edbe61",
@@ -29385,6 +30092,54 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MJ2W4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2X4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2Y4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ304xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ314xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ334xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MMF94xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MMFA4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2026-11-06",
@@ -29398,9 +30153,10 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "c9af83289cadd7da",
@@ -29425,6 +30181,66 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MJ2G4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2J4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2K4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2M4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2N4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2Q4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2T4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2V4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MMF54xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MMF64xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2026-11-06",
@@ -29438,9 +30254,10 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "750b16fecc0dcdc8",
@@ -29465,6 +30282,54 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MJ2W4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2X4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2Y4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ304xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ314xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ334xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MMF94xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MMFA4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2026-11-06",
@@ -29478,9 +30343,10 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "84a5872bca63edd5",
@@ -29505,6 +30371,66 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MJ2G4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2J4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2K4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2M4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2N4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2Q4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2T4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJ2V4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MMF54xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MMF64xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2026-11-06",
@@ -29518,9 +30444,10 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "171cfb1b77a9ff78",
@@ -29622,6 +30549,54 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MGE44xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGE64xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGE74xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGE94xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGEA4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGEC4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGED4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGEE4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2026-03-11",
@@ -29635,9 +30610,10 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "3ad86f0670d88125",
@@ -29662,6 +30638,24 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MGDR4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGDT4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGDU4xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-108052"
         }
       ],
       "released": "2026-03-11",
@@ -29675,9 +30669,10 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "a879bf3a4da3be75",
@@ -29702,6 +30697,54 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MGE44xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGE64xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGE74xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGE94xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGEA4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGEC4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGED4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGEE4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2026-03-11",
@@ -29715,9 +30758,10 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "d1bd986cf9f3cf90",
@@ -29742,6 +30786,30 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MGDN4xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGDP4xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGDR4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MGDT4xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2026-03-11",
@@ -29755,9 +30823,10 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "4f3b0d02b07a851a",
@@ -30268,6 +31337,12 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "ME293xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2013-10-22",
@@ -30281,7 +31356,8 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
       "notes": ""
     },
@@ -30308,6 +31384,12 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MGXA2xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2014-07-29",
@@ -30320,7 +31402,8 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-108052"
       ],
       "notes": ""
     },
@@ -30347,6 +31430,12 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "ME294xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2013-10-22",
@@ -30359,7 +31448,8 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-108052"
       ],
       "notes": ""
     },
@@ -30392,6 +31482,12 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MGXC2xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2014-07-29",
@@ -30405,7 +31501,8 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
       "notes": ""
     },
@@ -30438,6 +31535,12 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MJLQ2xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2015-05-19",
@@ -30451,7 +31554,8 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
       "notes": ""
     },
@@ -30484,6 +31588,18 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MJLT2xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MJLU2xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2015-05-19",
@@ -30497,7 +31613,8 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
       "notes": ""
     },
@@ -31069,6 +32186,42 @@
           "kind": "emc",
           "verification": "apple",
           "source": "fcc-a1990"
+        },
+        {
+          "value": "MR932xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MR942xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MR952xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MR962xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MR972xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MUQH2xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-108052"
         }
       ],
       "released": "2018-07-12",
@@ -31084,7 +32237,8 @@
       "sources": [
         "appledb",
         "apple-data",
-        "fcc-a1990"
+        "fcc-a1990",
+        "apple-108052"
       ],
       "notes": ""
     },
@@ -31194,6 +32348,36 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MR9Q2xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MR9R2xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MR9T2xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MR9U2xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MR9V2xx/A",
+          "kind": "product",
+          "verification": "apple",
+          "source": "apple-108052"
         }
       ],
       "released": "2018-07-12",
@@ -31208,7 +32392,8 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
       "notes": ""
     },
@@ -31787,6 +32972,42 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MK183xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MK193xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MK1A3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MK1E3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MK1F3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MK1H3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2021-10-18",
@@ -31800,9 +33021,10 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "23570b4ea063f2d5",
@@ -31833,6 +33055,42 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MK183xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MK193xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MK1A3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MK1E3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MK1F3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MK1H3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2021-10-18",
@@ -31847,9 +33105,10 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "4a0666e33022efb9",
@@ -31880,6 +33139,30 @@
           "kind": "emc",
           "verification": "unverified",
           "source": "apple-data"
+        },
+        {
+          "value": "MKGP3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MKGQ3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MKGR3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MKGT3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2021-10-18",
@@ -31894,9 +33177,10 @@
       "internal": false,
       "sources": [
         "appledb",
-        "apple-data"
+        "apple-data",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "3ac2d1d95fd4adf7",
@@ -31921,6 +33205,30 @@
           "kind": "board",
           "verification": "catalog",
           "source": "appledb"
+        },
+        {
+          "value": "MKGP3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MKGQ3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MKGR3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
+        },
+        {
+          "value": "MKGT3xx/A",
+          "kind": "product",
+          "verification": "catalog",
+          "source": "apple-108052"
         }
       ],
       "released": "2021-10-18",
@@ -31934,9 +33242,10 @@
       "verification": "catalog",
       "internal": false,
       "sources": [
-        "appledb"
+        "appledb",
+        "apple-108052"
       ],
-      "notes": ""
+      "notes": "Apple lists regional part numbers for multiple variants together. Confirm the exact configuration with the model identifier."
     },
     {
       "id": "c96313df8dd5cdf7",
@@ -58144,8 +59453,8 @@
       "name": "Apple Support identification article 102852",
       "url": "https://support.apple.com/en-us/102852",
       "license": "Factual identifiers only; no article text reproduced",
-      "retrieved": "2026-11-12",
-      "sha256": "4fbc303d6e3dab3dba00530e7a7cb940b36219318c8219094cb9cf0666dea868"
+      "retrieved": "2026-12-17",
+      "sha256": "505dbdf2add364ce1c3249ef4e9ba595834c32583a83180c4439d4a4ef2fbbf5"
     },
     {
       "id": "apple-102869",
@@ -58160,8 +59469,8 @@
       "name": "Apple Support identification article 102887",
       "url": "https://support.apple.com/en-us/102887",
       "license": "Factual identifiers only; no article text reproduced",
-      "retrieved": "2026-11-12",
-      "sha256": "f6a536117e7ecc026406820045898f70dd3b9ba2b5f929fa560ed566cb5caaa4"
+      "retrieved": "2026-12-17",
+      "sha256": "8afc3de3fb3e5f3c4dbeada65e2fcf45e9d41eaaddebd863450241a1767c1985"
     },
     {
       "id": "apple-103257",
@@ -58176,8 +59485,8 @@
       "name": "Apple Support identification article 108052",
       "url": "https://support.apple.com/en-us/108052",
       "license": "Factual identifiers only; no article text reproduced",
-      "retrieved": "2026-11-12",
-      "sha256": "7ebb5503dbfdad76c3753c80afe12847f3a2b861926be0a22a1b65a55decec5e"
+      "retrieved": "2026-12-17",
+      "sha256": "45adea705aa0bede9cd852c229193edb135882e15c31afe33f92c7323171389d"
     },
     {
       "id": "apple-108054",
@@ -58216,10 +59525,10 @@
     "sourceRecords": 1951,
     "importedRecords": 1622,
     "excludedNonHardware": 329,
-    "uniqueIdentifiers": 3701,
-    "identifierMappings": 4378,
+    "uniqueIdentifiers": 3817,
+    "identifierMappings": 4589,
     "appleCorroboratedRecords": 124,
-    "productNumberPatterns": 486,
+    "productNumberPatterns": 697,
     "emcMappings": 82,
     "unverifiedEmcMappings": 80,
     "quarantinedSupplementalRecords": 301,

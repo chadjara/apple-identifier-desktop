@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { chromium, devices } from 'playwright';
 
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({
   viewport: { width: 390, height: 844 },
+  userAgent: devices['iPhone 13'].userAgent,
+  permissions: ['clipboard-read', 'clipboard-write'],
   isMobile: true,
   hasTouch: true,
   deviceScaleFactor: 1,
@@ -39,6 +41,17 @@ try {
   await page.goto('http://127.0.0.1:1420', { waitUntil: 'networkidle' });
   const search = page.getByRole('textbox', { name: 'Search Apple devices' });
   await search.waitFor();
+  const arrowOffset = await page.locator('.search-submit').evaluate(button => {
+    const icon = button.querySelector('svg');
+    const outer = button.getBoundingClientRect();
+    const inner = icon.getBoundingClientRect();
+    return {
+      x: (inner.left + inner.width / 2) - (outer.left + outer.width / 2),
+      y: (inner.top + inner.height / 2) - (outer.top + outer.height / 2),
+    };
+  });
+  assert(Math.abs(arrowOffset.x) <= 0.5 && Math.abs(arrowOffset.y) <= 0.5,
+    'Search arrow should be centered: ' + JSON.stringify(arrowOffset));
   const initial = await page.evaluate(() => ({
     searchFont: parseFloat(getComputedStyle(document.querySelector('.search-form input')).fontSize),
     shortcutHint: !!document.querySelector('.search-form kbd'),
@@ -52,7 +65,7 @@ try {
   const guidance = page.locator('label.search-guidance');
   assert.equal(
     (await guidance.textContent()).trim(),
-    'Search by model number, part number, or device name',
+    'Search by model number, part number, serial number, or device name',
     'Search types must be fully described outside the text input'
   );
   const guidanceLayout = await guidance.evaluate(element => {
@@ -79,6 +92,35 @@ try {
   assert.equal(await page.getByText('Big ideas. Small devices. And everything in between.', { exact: true }).count(), 0);
   assert.equal(await page.locator('.how-step h3').last().textContent(), 'Identify your Apple device.');
 
+  await page.locator('#serial-note').waitFor();
+  // Load the installed worker before disconnecting and pasting from the clipboard.
+  await search.fill('A3240');
+  await page.locator('.device-card').first().waitFor();
+  await context.setOffline(true);
+  try {
+    await page.evaluate(() => navigator.clipboard.writeText('  qt739 234 y5n  '));
+    await search.focus();
+    await search.press('ControlOrMeta+a');
+    await search.press('ControlOrMeta+v');
+    await page.getByText('iPod classic', {exact:true}).first().waitFor();
+    await search.fill(' f5kz 1234 n72j ');
+    await page.locator('.device-card h3').filter({hasText:/^iPhone 11$/}).waitFor();
+    await search.fill('F5KV1234JCL6');
+    await page.getByText(/Possible matches for this serial number/).waitFor();
+    assert.equal(await page.locator('.device-card').count(), 2);
+    await search.fill('QT7392341ZH');
+    await page.locator('.device-card h3').filter({hasText:/iPod shuffle/}).first().waitFor();
+    await page.getByText(/Possible matches for this serial number/).waitFor();
+    assert.equal(await page.locator('.device-card').count(), 3);
+    await search.fill('Q7T6MX2P9Z');
+    await page.getByText(/No reliable match/).waitFor();
+    assert.equal(await page.locator('.device-card').count(), 0);
+    assert.equal(new URL(page.url()).search, '');
+    await search.fill('');
+  } finally {
+    await context.setOffline(false);
+  }
+
   await page.getByRole('button', { name: /Find my model number/i }).first().click();
   await checkModal('Find my model number');
   await page.locator('dialog.modal .modal-close').click();
@@ -86,8 +128,8 @@ try {
 
   await page.getByRole('button', { name: 'Legal & licenses' }).click();
   await checkModal('Legal and licenses');
-  assert.equal(await page.locator('dialog.modal details').count(), 2, 'Only the two required catalog license sections should remain');
-  await page.locator('dialog.modal details').nth(1).locator('summary').click();
+  assert.equal(await page.locator('dialog.modal details').count(), 3, 'Catalog and serial code licenses must be available');
+  await page.getByText('apple_data — MIT license', {exact:true}).click();
   assert((await page.locator('dialog.modal a[href="https://github.com/ajbeaver/apple_data"]').count()) > 0, 'Dataset provenance must remain linked');
   assert((await page.locator('dialog.modal a[href="https://github.com/littlebyteorg/appledb"]').count()) > 0, 'AppleDB provenance must remain linked');
   assert.equal(await page.locator('dialog.modal a[href*="fcc.report"]').count(), 0, 'No unnecessary regulatory mirror should appear in Legal & licenses');
