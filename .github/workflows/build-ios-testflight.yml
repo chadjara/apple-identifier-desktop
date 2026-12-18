@@ -115,7 +115,7 @@ jobs:
           PY
       - name: Initialize native iOS project
         run: npm run tauri -- ios init --ci
-      - run: cp src-tauri/ios/SearchMotion.swift src-tauri/gen/apple/Sources/
+      - run: sh scripts/prepare-ios-motion.sh
       - name: Enable native iPhone and iPad support
         run: |
           python3 - <<'PY'

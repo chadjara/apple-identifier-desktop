@@ -64,11 +64,11 @@ References: https://v2.tauri.app/distribute/sign/ios/ , https://tauri.app/distri
 ## Search animation integration for local Xcode builds
 
 The TestFlight and simulator workflows include the SwiftUI animation driver automatically.
-For a manually generated iOS project, run these commands from `app` after each
+For a manually generated iOS project in a disposable checkout (the script removes the cdylib target), run these commands from `app` after each
 `npm run tauri -- ios init --ci` and before opening Xcode or building.
 
 ```sh
-cp src-tauri/ios/SearchMotion.swift src-tauri/gen/apple/Sources/
+sh scripts/prepare-ios-motion.sh
 (cd src-tauri/gen/apple && xcodegen generate --spec project.yml)
 ```
 
