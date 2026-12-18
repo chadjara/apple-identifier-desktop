@@ -115,6 +115,7 @@ jobs:
           PY
       - name: Initialize native iOS project
         run: npm run tauri -- ios init --ci
+      - run: cp src-tauri/ios/SearchMotion.swift src-tauri/gen/apple/Sources/
       - name: Enable native iPhone and iPad support
         run: |
           python3 - <<'PY'
@@ -183,9 +184,9 @@ jobs:
               raise SystemExit("Full-screen-only mode prevents resizable iPad windows.")
           if info.get("ITSAppUsesNonExemptEncryption") is not False:
               raise SystemExit("Check the signed app encryption declaration.")
-          if info.get("CFBundleShortVersionString") != "1.2.0":
-              raise SystemExit("Expected release version 1.2.0.")
-          print(f"Verified universal IPA: device families {family}, iPad orientations, resizable windows, version 1.2.0.")
+          if info.get("CFBundleShortVersionString") != "1.3.0":
+              raise SystemExit("Expected release version 1.3.0.")
+          print(f"Verified universal IPA: device families {family}, iPad orientations, resizable windows, version 1.3.0.")
           PY
       - name: Upload to App Store Connect for TestFlight
         if: ${{ inputs.upload_to_testflight || (github.event_name == 'push' && github.ref == 'refs/heads/codex/ios-search-arrow-testflight') }}

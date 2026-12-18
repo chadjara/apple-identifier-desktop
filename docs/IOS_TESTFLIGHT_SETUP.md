@@ -60,3 +60,21 @@ Install from TestFlight on the personal iPhone, enable Airplane Mode, search `A3
 The existing macOS workflow and live Sites project are untouched. This new workflow is **manual only** and will never upload until run explicitly with `upload_to_testflight = true`. First iOS build may require certificate/provisioning adjustments if Apple automatic signing cannot authorize this team; don't claim TestFlight availability until an Apple-processed build is confirmed.
 
 References: https://v2.tauri.app/distribute/sign/ios/ , https://tauri.app/distribute/app-store/ , https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app
+
+## Search animation integration for local Xcode builds
+
+The TestFlight and simulator workflows include the SwiftUI animation driver automatically.
+For a manually generated iOS project, run these commands from `app` after each
+`npm run tauri -- ios init --ci` and before opening Xcode or building.
+
+```sh
+cp src-tauri/ios/SearchMotion.swift src-tauri/gen/apple/Sources/
+(cd src-tauri/gen/apple && xcodegen generate --spec project.yml)
+```
+
+The iOS Tauri configuration selects Vite mode `ios`. To test the WebView transport
+without Xcode, run `npm run build -- --mode ios`, serve that build with
+`npx --no-install vite preview --port 1430` and run `node tests/search-ios.mjs`.
+This test supplies simulated frames. On a physical iPhone, check the focus spring,
+one warning haptic per unsuccessful submission, the centered arrow and X, and
+the ten-second fade. Repeat with VoiceOver, Reduce Motion, and both appearance modes.

@@ -65,7 +65,7 @@ try {
   const guidance = page.locator('label.search-guidance');
   assert.equal(
     (await guidance.textContent()).trim(),
-    'Search by model number, part number, serial number, device name, or OS version',
+    'Search by model number, device name, or OS version',
     'Search types must be fully described outside the text input'
   );
   const guidanceLayout = await guidance.evaluate(element => {
@@ -93,6 +93,7 @@ try {
   assert.equal(await page.locator('.how-step h3').last().textContent(), 'Identify your Apple device.');
 
   await page.locator('#serial-note').waitFor();
+  assert.match(await page.locator('#serial-note').textContent(), /try the model number\.$/);
   // Load the installed worker before disconnecting and pasting from the clipboard.
   await search.fill('A3240');
   await page.locator('.device-card').first().waitFor();
@@ -158,6 +159,14 @@ try {
   await page.locator('.search-submit').click();
   assert.equal(await search.evaluate(e => document.activeElement === e), false, 'Submitting search must not force input focus');
 
+  const chips = page.locator('.device-card').first().locator('.copy-chip');
+  assert.equal(await chips.count(), 2);
+  for (const chip of await chips.all()) {
+    await chip.click();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await chip.textContent());
+    assert.equal(await page.locator('dialog[open]').count(), 0);
+    assert.equal(await page.locator('.copy-feedback').textContent(), 'Copied ' + await chip.textContent());
+  }
   await page.locator('.device-card').first().click();
   await waitFor(() => !!document.querySelector('dialog.modal[open] .detail-top h2'), 'opening device details');
   await checkModal('Device details');

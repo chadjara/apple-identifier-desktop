@@ -42,6 +42,7 @@ jobs:
       - name: Initialize universal simulator project
         run: |
           npm run tauri -- ios init --ci
+          cp src-tauri/ios/SearchMotion.swift src-tauri/gen/apple/Sources/
           python3 - <<'PY'
           from pathlib import Path
           import re
