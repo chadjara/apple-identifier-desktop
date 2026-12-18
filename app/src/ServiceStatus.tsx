@@ -6,6 +6,12 @@ const statuses: Record<string,string> = listings;
 export function ServiceStatus({name}:{name:string}) {
   const status = statuses[name];
   const standard = status === 'Vintage' || status === 'Obsolete';
+  if (import.meta.env.MODE === 'ios') {
+    if (!standard) return null;
+    return <section className="service-status" aria-label="Apple hardware service">
+      <strong>{status}</strong>
+    </section>;
+  }
   return <section className="service-status">
     <strong>Apple hardware service · {standard ? status : status ? 'Varies by configuration' : 'Unconfirmed'}</strong>
     <p>{status === 'Vintage' ? 'Service may be available while parts last.'

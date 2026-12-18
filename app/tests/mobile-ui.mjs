@@ -167,7 +167,7 @@ try {
     assert.equal(await page.locator('dialog[open]').count(), 0);
     assert.equal(await page.locator('.copy-feedback').textContent(), 'Copied ' + await chip.textContent());
   }
-  await page.locator('.device-card').first().click();
+  await page.locator('.open-device').first().click();
   await waitFor(() => !!document.querySelector('dialog.modal[open] .detail-top h2'), 'opening device details');
   await checkModal('Device details');
   await page.locator('dialog .os-panel').getByText('Latest compatible').waitFor();
@@ -180,7 +180,7 @@ try {
 
   await search.fill('A1990');
   await waitFor(() => [...document.querySelectorAll('.device-card h3')].some(e => e.textContent.includes('MacBook Pro')), 'find FCC-backed MacBook record');
-  await page.locator('.device-card').first().click();
+  await page.locator('.open-device').first().click();
   await waitFor(() => !!document.querySelector('dialog.modal[open] .detail-top h2'), 'open MacBook source details');
   assert.equal(await page.locator('dialog.modal .detail-sources a[href*="fcc.report"]').count(), 0, 'FCC mirror must not be linked from device details');
   assert((await page.locator('dialog.modal .detail-sources a').count()) > 0, 'Other catalog attribution must remain');
@@ -192,7 +192,7 @@ try {
   await waitFor(() => [...document.querySelectorAll('.device-card h3')].some(e => e.textContent.includes('iPhone 18 Pro')), 'fresh iPhone lookup');
   assert.equal(await page.locator('.sort-label select').inputValue(), 'relevance', 'Sort was not reset for fresh lookup');
   assert.equal((await page.locator('.filter-bar button.selected').first().textContent()).trim(), 'All devices');
-  await page.locator('.device-card').first().click();
+  await page.locator('.open-device').first().click();
   await waitFor(() => !!document.querySelector('dialog.modal[open] .detail-top h2'), 'opening new device details');
   await checkModal('Second device details');
   assert.match(await page.locator('dialog.modal .detail-top h2').textContent(), /iPhone 18 Pro/);
@@ -201,7 +201,7 @@ try {
 
   await search.fill('iOS 27.3');
   await page.getByText(/Compatible devices/).first().waitFor();
-  await page.locator('.device-card').first().click();
+  await page.locator('.open-device').first().click();
   const panel = page.locator('dialog .os-panel');
   await panel.waitFor();
   assert.match(await panel.innerText(), /iOS 27.3/);
