@@ -59,8 +59,8 @@ jobs:
           }
           (async()=>{
             for(let i=0;i<32;i++){
-              const [b]=await read('builds?filter[app]='+appId+'&filter[version]=1.2.0.22');
-              if(!b && i%4===0){const uploads=await read('apps/'+appId+'/buildUploads?limit=100');const u=uploads.find(x=>x.attributes.cfBundleVersion==='1.2.0.22');console.log('Apple upload',u?.attributes.state.state);}
+              const [b]=await read('builds?filter[app]='+appId+'&filter[version]=1.3.0.26');
+              if(!b && i%4===0){const uploads=await read('apps/'+appId+'/buildUploads?limit=100');const u=uploads.find(x=>x.attributes.cfBundleVersion==='1.3.0.26');console.log('Apple upload',u?.attributes.state.state);}
               if(b){
                 console.log('Processing',b.attributes.processingState,'non-exempt encryption',b.attributes.usesNonExemptEncryption);
                 if(b.attributes.processingState==='VALID'){
