@@ -1,13 +1,38 @@
-type Mode='light'|'dark'|'system';
+export type Mode='light'|'dark'|'system';
 type AppearanceWindow=Window & {
   webkit?:{messageHandlers?:{appearance?:{postMessage:(event:object)=>void}}};
   techLayout?:(edges:number[],scale:number,bold:boolean,contrast:boolean,solid:boolean)=>void;
   techAppearanceReady?:()=>void;
-  techAppearance?:(mode:Mode,animated:boolean)=>void;
+  techAppearance?:(mode:Mode,samples:number[])=>void;
 };
 const host=window as AppearanceWindow;
 function post(data:object){
   host.webkit?.messageHandlers?.appearance?.postMessage(data);
+}
+
+let select:((mode:Mode)=>void)|undefined;
+export function chooseAppearance(mode:Mode){select?.(mode)}
+export function isDark(){return document.documentElement.dataset.theme==='dark'}
+export function observeTheme(change:()=>void){
+  window.addEventListener('tech-theme',change);
+  return ()=>window.removeEventListener('tech-theme',change);
+}
+
+// The switch, its hit target and its accessible state all belong to the same
+// button. Only the thumb moves. Reverse from its current position on a rapid tap.
+function slide(dark:boolean,samples:number[]){
+  const thumb=document.querySelector<HTMLElement>('.day-night-thumb');
+  if(!thumb)return;
+  const start=new DOMMatrixReadOnly(getComputedStyle(thumb).transform).m41/32;
+  const target=dark?1:0;
+  thumb.getAnimations().forEach(a=>a.cancel());
+  const spring=samples.length>1;
+  const frames=(spring?samples:[0,1]).map(t=>{
+    const x=start+(target-start)*t;
+    return {transform:'translateX('+32*x+'px) rotate('+180*(x-1)+'deg)'};
+  });
+  // iOS 15 and 16 predate SwiftUI.Spring.
+  thumb.animate(frames,{duration:400,easing:spring?'linear':'cubic-bezier(.2,.85,.32,1.12)'});
 }
 
 export function installAppearance(initial:Mode,save:(mode:Mode)=>void){
@@ -15,19 +40,9 @@ export function installAppearance(initial:Mode,save:(mode:Mode)=>void){
   const system=matchMedia('(prefers-color-scheme: dark)');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   let mode=initial;
+  let samples:number[]=[];
+  let selected=false;
   let timer:number|undefined;
-  const style=document.createElement('style');
-  style.textContent=`
-    #appearance-anchor{display:inline-block;width:72px;height:44px;margin-left:6px;vertical-align:top}
-    [data-theme=light]{color-scheme:light}
-    @media (prefers-reduced-motion:no-preference) {
-      html[data-switching] body, html[data-switching] body * {
-        transition:color .24s ease,background-color .24s ease,border-color .24s ease,
-                   fill .24s ease,stroke .24s ease !important;
-      }
-    }
-  `;
-  document.head.append(style);
   function finish(){
     clearTimeout(timer);
     delete root.dataset.switching;
@@ -36,19 +51,39 @@ export function installAppearance(initial:Mode,save:(mode:Mode)=>void){
     const next=mode==='system'?(system.matches?'dark':'light'):mode;
     if(next===root.dataset.theme)return;
     finish();
-    if(animated && !reduce.matches){
+    // WebKit may deliver the media query change event one frame after the
+    // accessibility setting changes. Check its live value before animating.
+    if(animated && !matchMedia(reduce.media).matches){
+      slide(next==='dark',samples);
       root.dataset.switching='';
       timer=window.setTimeout(finish,270);
     }
     root.dataset.theme=next;
+    window.dispatchEvent(new Event('tech-theme'));
   }
   function follow(){if(mode==='system')paint(true)}
+  function motionChanged(){
+    finish();
+    document.querySelector('.day-night-thumb')?.getAnimations().forEach(a=>a.cancel());
+  }
   system.addEventListener('change',follow);
-  reduce.addEventListener('change',finish);
+  reduce.addEventListener('change',motionChanged);
   paint(false);
-  host.techAppearance=(selection,animated)=>{
+  // Apply immediately even if WebKit is still installing the native handler.
+  // A late restore must never undo a selection made during startup.
+  select=selection=>{
+    if(mode===selection)return;
+    selected=true;
     mode=selection;
-    paint(animated);
+    paint(true);
+    save(mode);
+    post({event:'select',mode});
+  };
+  host.techAppearance=(restored,curve)=>{
+    samples=curve;
+    if(selected)return;
+    mode=restored;
+    paint(false);
     save(mode);
   };
   host.techLayout=(edges,scale,bold,contrast,solid)=>{
@@ -60,52 +95,17 @@ export function installAppearance(initial:Mode,save:(mode:Mode)=>void){
     root.toggleAttribute('data-solid',solid);
   };
   host.techAppearanceReady=()=>{
+    if(selected)post({event:'select',mode});
     post({event:'restore',mode});
-    window.dispatchEvent(new Event('appearance-ready'));
   };
   host.techAppearanceReady();
   return ()=>{
     finish();
-    style.remove();
+    select=undefined;
     system.removeEventListener('change',follow);
-    reduce.removeEventListener('change',finish);
+    reduce.removeEventListener('change',motionChanged);
     delete host.techLayout;
     delete host.techAppearance;
     delete host.techAppearanceReady;
-  };
-}
-
-// The native view scrolls with the WK scroll view. Only send document
-// coordinates when its anchor moves, and keep it out of modal dialogs.
-export function placeAppearance(){
-  const anchor=document.getElementById('appearance-anchor');
-  if(!anchor)return;
-  let previous='';
-  function place(){
-    const rect=anchor!.getBoundingClientRect();
-    const x=rect.left+scrollX+rect.width/2;
-    const y=rect.top+scrollY+rect.height/2;
-    const hidden=!rect.width || !!document.querySelector('dialog[open]');
-    const key=hidden?'hide':[x,y,window.visualViewport?.scale].join(',');
-    if(previous===key)return;
-    previous=key;
-    post(hidden?{event:'hide'}:{event:'place',x,y});
-  }
-  function refresh(){previous='';place()}
-  const layout=new ResizeObserver(place);
-  layout.observe(document.documentElement);
-  layout.observe(document.body);
-  layout.observe(anchor);
-  const changes=new MutationObserver(place);
-  changes.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
-  window.addEventListener('appearance-ready',refresh);
-  window.visualViewport?.addEventListener('scroll',place);
-  place();
-  return ()=>{
-    layout.disconnect();
-    changes.disconnect();
-    window.removeEventListener('appearance-ready',refresh);
-    window.visualViewport?.removeEventListener('scroll',place);
-    post({event:'hide'});
   };
 }

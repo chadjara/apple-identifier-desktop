@@ -39,7 +39,7 @@ function frame(id:number,[scale,dx,focus,pulse,morph,opacity]:Frame) {
     const active=c+(Number(accent.split(',')[i])-c)*focus;
     return Math.round(active+(Number(amber.split(',')[i])-active)*intensity);
   });
-  form.style.borderColor='rgb('+rgb.join(',')+')';
+  form.style.borderColor=focus||intensity?'rgb('+rgb.join(',')+')':'';
   const paths=form.querySelectorAll('.search-submit svg path');
   paths[0]?.setAttribute('d',glyph(warning?morph:0));
   paths[1]?.setAttribute('visibility','hidden');
@@ -65,8 +65,8 @@ export function installSearchMotion(){
   const style=document.createElement('style');
   style.textContent=`
     [data-theme=dark] {--ios-amber:#ffbf53}
-    .search-form {position:relative; margin-bottom:26px}
-    #ios-search-status {margin-top:-20px; pointer-events:none;
+    .search-form {position:relative; margin-bottom:14px}
+    #ios-search-status {margin-top:-8px; pointer-events:none;
       font-size:calc(14px * var(--type-scale,1));line-height:1.45;opacity:0;color:var(--ios-amber,#945000)}
   `;
   document.head.append(style);
