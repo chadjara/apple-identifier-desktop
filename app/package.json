@@ -12,7 +12,7 @@
     "import-catalog": "node --import tsx scripts/import-catalog.ts"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2",
+    "@tauri-apps/api": "2.13.0",
     "@tauri-apps/plugin-clipboard-manager": "^2",
     "@tauri-apps/plugin-opener": "^2",
     "lucide-react": "^1.31.0",
