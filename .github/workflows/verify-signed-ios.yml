@@ -1,0 +1,371 @@
+name: Verify Tech Identifier signed iOS binary
+
+on:
+  push:
+    branches: [security/verify-ios-20261228-v3]
+
+permissions:
+  contents: read
+
+jobs:
+  ios-device:
+    name: Signed iOS device build
+    runs-on: xcode-27
+    timeout-minutes: 30
+    if: github.repository == 'chadjara/apple-identifier-desktop' && github.event.repository.private == false
+    defaults:
+      run:
+        working-directory: app
+    env:
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      APPLE_DEVELOPMENT_TEAM: ${{ vars.APPLE_TEAM_ID }}
+      APPLE_API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
+      APPLE_API_KEY: ${{ vars.APPLE_API_KEY_ID }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify the isolated source revision
+        run: |
+          test "$(git rev-parse HEAD^)" = "f71b85cd10052e6b0a2a24e9775ccdf264861dd4"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/verify-signed-ios.yml"
+      - name: Select Xcode 27.1 for iPhone Duo
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: '27.1'
+      - name: Verify Xcode and iOS SDK version
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          python3 - <<'PYSDK'
+          import subprocess
+          version = subprocess.check_output(["xcrun", "--sdk", "iphoneos", "--show-sdk-version"], text=True).strip()
+          parts = tuple(int(part) for part in version.split("."))
+          if parts < (27, 1):
+              raise SystemExit("iPhone Duo builds require the iOS 27.1 SDK or later.")
+          PYSDK
+      - name: Confirm Apple account details are configured
+        env:
+          APPLE_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+        run: |
+          if [[ -z "$APPLE_TEAM_ID" || -z "$APPLE_API_ISSUER" || -z "$APPLE_API_KEY" || -z "$APPLE_PRIVATE_KEY" ]]; then
+            echo "::error::Missing Apple signing settings. See docs/IOS_TESTFLIGHT_SETUP.md for GitHub variables and secret names."
+            exit 1
+          fi
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable, 2026-12-09
+        with:
+          targets: aarch64-apple-ios
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Install JavaScript dependencies
+        run: npm ci
+      - name: Validate locked Rust dependency graph
+        run: cargo metadata --locked --manifest-path src-tauri/Cargo.toml --format-version 1 > /dev/null
+      - name: Verify offline catalog
+        run: |
+          npm test
+          npm run build
+          node tests/worker.test.mjs
+      - name: Validate and prepare Apple API private key
+        env:
+          APPLE_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import os
+          import pathlib
+          import re
+          import subprocess
+          import sys
+
+          def fail(message):
+              print(f"::error::{message}")
+              sys.exit(1)
+
+          raw = os.environ.get("APPLE_PRIVATE_KEY", "").strip()
+          if raw.startswith('"') and raw.endswith('"'):
+              raw = raw[1:-1]
+          raw = raw.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\r", "\n")
+          header = "-----BEGIN PRIVATE KEY-----"
+          footer = "-----END PRIVATE KEY-----"
+          if raw.count(header) != 1 or raw.count(footer) != 1:
+              fail("APPLE_API_PRIVATE_KEY must contain the actual Apple .p8 text with BEGIN PRIVATE KEY and END PRIVATE KEY lines. Replace the GitHub secret with the complete downloaded file contents.")
+          start = raw.find(header) + len(header)
+          end = raw.find(footer)
+          if end <= start:
+              fail("APPLE_API_PRIVATE_KEY appears incomplete. Re-copy the entire original .p8 file into GitHub Secrets.")
+          body = "".join(raw[start:end].split())
+          if not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", body):
+              fail("APPLE_API_PRIVATE_KEY contains invalid characters in the key data; use the original .p8 file.")
+          try:
+              base64.b64decode(body, validate=True)
+          except (ValueError, base64.binascii.Error):
+              fail("APPLE_API_PRIVATE_KEY contains invalid base64 key data; use the original .p8 file.")
+          normalized = header + "\n" + "\n".join(body[i:i+64] for i in range(0,len(body),64)) + "\n" + footer + "\n"
+          path = pathlib.Path(os.environ["RUNNER_TEMP"]) / ("AuthKey_" + os.environ["APPLE_API_KEY"] + ".p8")
+          path.write_text(normalized)
+          path.chmod(0o600)
+          verify = subprocess.run(["openssl", "pkey", "-in", str(path), "-noout"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          if verify.returncode != 0:
+              path.unlink(missing_ok=True)
+              fail("APPLE_API_PRIVATE_KEY is not a valid private key. Re-copy the full contents of the downloaded AuthKey_*.p8 file into the GitHub secret.")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write("APPLE_API_KEY_PATH=" + str(path) + "\n")
+          print("Apple API private key format validated successfully.")
+          PY
+      - name: Initialize native iOS project
+        run: npm run tauri -- ios init --ci
+      - run: sh scripts/prepare-ios-motion.sh
+      - name: Enable native iPhone and iPad support
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("src-tauri/gen/apple/project.yml")
+          source = path.read_text(encoding="utf-8")
+          if re.search(r"(?m)^[ \t]*TARGETED_DEVICE_FAMILY:", source):
+              raise SystemExit("Unexpected existing device-family setting; review the generated XcodeGen project before overriding it.")
+          pattern = r"(?m)^([ \t]+)ENABLE_BITCODE:[ \t]*false[ \t]*$"
+          matches = list(re.finditer(pattern, source))
+          if len(matches) != 1:
+              raise SystemExit("Could not find the iOS application target settings in generated project.yml.")
+          match = matches[0]
+          source = source[:match.end()] + "\n" + match.group(1) + 'TARGETED_DEVICE_FAMILY: "1,2"' + source[match.end():]
+          path.write_text(source, encoding="utf-8")
+          print("Set TARGETED_DEVICE_FAMILY to 1,2 (iPhone and iPad).")
+          PY
+          cd src-tauri/gen/apple
+          xcodegen generate --spec project.yml
+      - name: Update iOS icons
+        run: npm run icons
+      - name: Make iOS app icons opaque (Apple validation 90717)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/icon-venv"
+          "$RUNNER_TEMP/icon-venv/bin/python" -m pip install --quiet 'Pillow>=11,<13'
+          "$RUNNER_TEMP/icon-venv/bin/python" scripts/strip-ios-icon-alpha.py
+      - name: Carry forward the offline app's export compliance setting
+        run: plutil -replace ITSAppUsesNonExemptEncryption -bool NO src-tauri/gen/apple/tech-identifier_iOS/Info.plist
+      - name: Build a signed universal iOS IPA
+        run: npm run tauri -- ios build --ci --export-method app-store-connect --build-number ${{ github.run_number }}
+      - name: Check that the build did not rewrite the Rust lockfile
+        run: git diff --exit-code -- src-tauri/Cargo.lock
+      - name: Locate IPA
+        id: ipa
+        run: |
+          FILE="$(find src-tauri/gen/apple/build -type f -name '*.ipa' -print -quit)"
+          if [[ -z "$FILE" ]]; then
+            echo "::error::No signed IPA found. Inspect iOS build and signing logs."
+            exit 1
+          fi
+          echo "path=app/$FILE" >> "$GITHUB_OUTPUT"
+      - name: Verify signed IPA supports iPhone, iPad and resizing
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import plistlib
+          import re
+          import zipfile
+
+          ipas = list(Path("src-tauri/gen/apple/build").rglob("*.ipa"))
+          if len(ipas) != 1:
+              raise SystemExit(f"Expected exactly one signed IPA; found {len(ipas)}.")
+          with zipfile.ZipFile(ipas[0]) as archive:
+              candidates = [name for name in archive.namelist() if re.fullmatch(r"Payload/[^/]+\.app/Info\.plist", name)]
+              if len(candidates) != 1:
+                  raise SystemExit("Could not uniquely locate app Info.plist in signed IPA.")
+              info = plistlib.loads(archive.read(candidates[0]))
+          family = info.get("UIDeviceFamily")
+          if sorted(family or []) != [1, 2]:
+              print(f"::error::Expected UIDeviceFamily [1, 2] (iPhone and iPad), but signed IPA declares {family!r}.")
+              raise SystemExit(1)
+          required = {"UIInterfaceOrientationPortrait", "UIInterfaceOrientationPortraitUpsideDown", "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"}
+          if set(info.get("UISupportedInterfaceOrientations~ipad", [])) != required:
+              raise SystemExit("iPad must support all four orientations.")
+          if info.get("UIRequiresFullScreen", False):
+              raise SystemExit("Full-screen-only mode prevents resizable iPad windows.")
+          if info.get("ITSAppUsesNonExemptEncryption") is not False:
+              raise SystemExit("Check the signed app encryption declaration.")
+          if info.get("CFBundleShortVersionString") != "1.3.0":
+              raise SystemExit("Expected release version 1.3.0.")
+          print(f"Verified universal IPA: device families {family}, iPad orientations, resizable windows, version 1.3.0.")
+          PY
+      - name: Independently verify signed IPA
+        run: |
+          python3 - <<'PY'
+          import datetime, hashlib, json, os, plistlib, re, stat, subprocess, tempfile, zipfile
+          from pathlib import Path, PurePosixPath
+          expected_source = "f71b85cd10052e6b0a2a24e9775ccdf264861dd4"
+          bundle = "com.chadjara.techidentifier"
+          team = os.environ["APPLE_TEAM_ID"]
+          if not re.fullmatch(r"[A-Z0-9]{10}", team):
+              raise SystemExit("Invalid configured team.")
+          def diagnostic(raw):
+              # Public workflow logs must never disclose signing credentials or profile XML.
+              value = raw.decode("utf-8", errors="replace")
+              private_values = [
+                  v for k, v in os.environ.items()
+                  if len(v) >= 8 and (k.startswith("APPLE_") or re.search(r"SECRET|TOKEN|PASSWORD|PRIVATE_KEY|API_KEY", k, re.I))
+              ]
+              for secret in sorted(private_values, key=len, reverse=True):
+                  value = value.replace(secret, "<redacted>")
+              value = value.replace(os.environ["RUNNER_TEMP"], "<runner-temp>")
+              if "<plist" in value or "<?xml" in value or "BEGIN PRIVATE KEY" in value:
+                  return "<structured diagnostic omitted>"
+              # JSON quoting avoids interpreting a new line as a GitHub workflow command.
+              return json.dumps(value[-1400:], ensure_ascii=True)
+          def run(args, label=None, *, with_stderr=False):
+              completed = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+              if completed.returncode:
+                  raise SystemExit(f"{label or Path(args[0]).name} failed ({completed.returncode}): {diagnostic(completed.stderr)}")
+              return (completed.stdout, completed.stderr) if with_stderr else completed.stdout
+          actual = run(["git", "rev-parse", "HEAD"]).decode().strip()
+          if run(["git", "rev-parse", "HEAD^"]).decode().strip() != expected_source:
+              raise SystemExit("Unexpected source commit.")
+          if run(["git", "diff", "--name-only", expected_source, "HEAD"]).decode().splitlines() != [".github/workflows/verify-signed-ios.yml"]:
+              raise SystemExit("Verification branch modifies app source.")
+          ipas = list(Path("src-tauri/gen/apple/build").rglob("*.ipa"))
+          if len(ipas) != 1 or ipas[0].stat().st_size > 1024**3:
+              raise SystemExit("Unexpected IPA count or size.")
+          ipa = ipas[0].resolve()
+          with ipa.open("rb") as stream:
+              sha = hashlib.sha256()
+              for chunk in iter(lambda: stream.read(1024**2), b""):
+                  sha.update(chunk)
+              digest = sha.hexdigest()
+          with zipfile.ZipFile(ipa) as archive:
+              seen = set()
+              total = 0
+              for member in archive.infolist():
+                  p = PurePosixPath(member.filename)
+                  mode = member.external_attr >> 16
+                  key = str(p).casefold()
+                  if (not p.parts or p.is_absolute() or ".." in p.parts or "\\" in member.filename
+                      or key in seen or stat.S_ISLNK(mode) or stat.S_IFMT(mode) not in (0, stat.S_IFREG, stat.S_IFDIR)):
+                      raise SystemExit("Unsafe or ambiguous archive entry.")
+                  seen.add(key)
+                  total += member.file_size
+                  if len(seen) > 50000 or total > 2 * 1024**3:
+                      raise SystemExit("IPA exceeds extraction limits.")
+              if archive.testzip() is not None:
+                  raise SystemExit("IPA CRC mismatch.")
+          with tempfile.TemporaryDirectory(prefix="verify-ios-", dir=os.environ["RUNNER_TEMP"]) as tmp:
+              extracted = Path(tmp)
+              run(["/usr/bin/ditto", "-x", "-k", str(ipa), str(extracted)])
+              apps = list((extracted / "Payload").glob("*.app"))
+              if len(apps) != 1 or apps[0].is_symlink():
+                  raise SystemExit("Expected exactly one application bundle.")
+              app = apps[0]
+              if any(path.is_symlink() for path in app.rglob("*")):
+                  raise SystemExit("Unexpected symlink in application.")
+              info = plistlib.loads((app / "Info.plist").read_bytes())
+              if info.get("CFBundleIdentifier") != bundle or info.get("CFBundleShortVersionString") != "1.3.0":
+                  raise SystemExit("Unexpected application identity or version.")
+              if sorted(info.get("UIDeviceFamily", [])) != [1, 2] or info.get("ITSAppUsesNonExemptEncryption") is not False:
+                  raise SystemExit("Unexpected platform or encryption declaration.")
+              exe = info.get("CFBundleExecutable")
+              if not isinstance(exe, str) or not exe or Path(exe).name != exe or not (app / exe).is_file():
+                  raise SystemExit("Application executable missing or invalid.")
+              requirement = 'anchor apple generic and identifier "' + bundle + '" and certificate leaf[subject.OU] = "' + team + '"'
+              # Verify nested signatures before checking the root app identity requirement.
+              run(["/usr/bin/codesign", "--verify", "--deep", "--strict", "--verbose=2", str(app)], "Strict deep signature verification")
+              print("Strict deep signature verification passed.")
+              run(["/usr/bin/codesign", "--verify", "--strict", "--verbose=2", "-R=" + requirement, str(app)], "Main app Apple distribution identity requirement")
+              print("Main app Apple distribution identity requirement passed.")
+              stdout, stderr = run(["/usr/bin/codesign", "-d", "--verbose=4", str(app)], "Read signing identity metadata", with_stderr=True)
+              display = (stdout + stderr).decode("utf-8", errors="replace")
+              if "TeamIdentifier=" + team not in display.splitlines() or "Identifier=" + bundle not in display.splitlines():
+                  raise SystemExit("Team or bundle identifier mismatch.")
+              if not any(line.startswith(("Authority=Apple Distribution:", "Authority=iPhone Distribution:")) for line in display.splitlines()):
+                  raise SystemExit("Not signed with Apple distribution certificate.")
+              def entitlement(path):
+                  stdout, stderr = run(["/usr/bin/codesign", "-d", "--entitlements", ":-", str(path)], "Read signed entitlement data", with_stderr=True)
+                  if stdout.strip():
+                      try:
+                          value = plistlib.loads(stdout)
+                      except (ValueError, plistlib.InvalidFileException):
+                          raise SystemExit("Malformed signed entitlement data on stdout.")
+                  else:
+                      # Some versions of codesign include XML with diagnostics.
+                      start = stderr.find(b"<?xml")
+                      if start < 0:
+                          start = stderr.find(b"<plist")
+                      if start >= 0:
+                          end = stderr.find(b"</plist>", start)
+                          if end < 0:
+                              raise SystemExit("Incomplete signed entitlement XML on stderr.")
+                          try:
+                              value = plistlib.loads(stderr[start:end + len(b"</plist>")])
+                          except (ValueError, plistlib.InvalidFileException):
+                              raise SystemExit("Malformed signed entitlement XML on stderr.")
+                      else:
+                          value = {}
+                  if not isinstance(value, dict):
+                      raise SystemExit("Signed entitlement data is not a dictionary.")
+                  return value
+              ent = entitlement(app)
+              if ent.get("get-task-allow", False) is not False or ent.get("com.apple.security.get-task-allow", False) is not False:
+                  raise SystemExit("Distribution app permits debugger attachment.")
+              if ent.get("application-identifier") != team + "." + bundle or ent.get("com.apple.developer.team-identifier") != team:
+                  raise SystemExit("Signed app entitlement identity mismatch.")
+              allowed_keys = {"application-identifier", "com.apple.developer.team-identifier", "get-task-allow", "keychain-access-groups", "beta-reports-active"}
+              if set(ent) - allowed_keys:
+                  raise SystemExit("Unexpected signed entitlement capability; inspect separately.")
+              if any(not isinstance(g, str) or not g.startswith(team + ".") for g in ent.get("keychain-access-groups", [])):
+                  raise SystemExit("Unexpected keychain group.")
+              profile_path = app / "embedded.mobileprovision"
+              if not profile_path.is_file():
+                  raise SystemExit("No embedded distribution provisioning profile.")
+              profile = plistlib.loads(run(["/usr/bin/security", "cms", "-D", "-i", str(profile_path)], "Decode signed provisioning profile"))
+              pe = profile.get("Entitlements", {})
+              if team not in profile.get("TeamIdentifier", []) or pe.get("application-identifier") != team + "." + bundle:
+                  raise SystemExit("Provisioning identity mismatch.")
+              if pe.get("get-task-allow", False) is not False or profile.get("ProvisionedDevices") or profile.get("ProvisionsAllDevices", False):
+                  raise SystemExit("Not an App Store distribution provisioning profile.")
+              expires = profile.get("ExpirationDate")
+              if not isinstance(expires, datetime.datetime):
+                  raise SystemExit("Malformed provisioning profile expiration.")
+              if expires.tzinfo is None:
+                  expires = expires.replace(tzinfo=datetime.timezone.utc)
+              if expires <= datetime.datetime.now(datetime.timezone.utc):
+                  raise SystemExit("Expired provisioning profile.")
+              print("Signed entitlement and distribution profile checks passed.")
+              machos = []
+              for path in app.rglob("*"):
+                  if not path.is_file():
+                      continue
+                  kind = run(["/usr/bin/file", "-b", str(path)]).decode("utf-8", errors="replace")
+                  if "Mach-O" in kind:
+                      run(["/usr/bin/codesign", "--verify", "--strict", "--verbose=2", str(path)], "Strict Mach-O signature verification")
+                      nested = entitlement(path)
+                      if nested.get("get-task-allow", False) is not False or nested.get("com.apple.security.get-task-allow", False) is not False:
+                          raise SystemExit("Nested executable permits debugger attachment.")
+                      dangerous = {"platform-application", "task_for_pid-allow", "run-unsigned-code", "dynamic-codesigning"}
+                      if any(v and (k.startswith("com.apple.private.") or k in dangerous) for k, v in nested.items()):
+                          raise SystemExit("Nested executable has unexpected powerful entitlement.")
+                      machos.append(path)
+              if app / exe not in machos:
+                  raise SystemExit("Main executable not Mach-O.")
+              result = {
+                  "source_commit": expected_source, "verification_commit": actual, "sha256": digest,
+                  "bundle_id": bundle, "version": info["CFBundleShortVersionString"], "build": info["CFBundleVersion"],
+                  "signature": "Apple distribution / strict / deep verified", "team_match": True,
+                  "entitlements_reviewed": sorted(ent), "get_task_allow": False, "profile_checked": True,
+                  "signed_macho_count": len(machos), "uploaded": False
+              }
+              print("SIGNED_IPA_VERIFICATION " + json.dumps(result, sort_keys=True))
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                  summary.write("## Signed IPA verification passed\n\n")
+                  summary.write("\n".join(f"- {k}: {v}" for k, v in result.items()) + "\n")
+          PY
+      - name: Remove temporary signing key
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/AuthKey_$APPLE_API_KEY.p8"
+      - name: Remove private signed build
+        if: always()
+        run: find src-tauri/gen/apple/build -type f -name '*.ipa' -delete 2>/dev/null || true
