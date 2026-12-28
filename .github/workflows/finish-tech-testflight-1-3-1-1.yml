@@ -1,0 +1,68 @@
+name: Complete existing uploaded Tech Identifier internal TestFlight build
+on:
+  push:
+    branches: [security/finish-tech-testflight-1-3-1-1]
+    paths: [.github/workflows/finish-tech-testflight-1-3-1-1.yml]
+permissions:
+  contents: read
+jobs:
+  finish:
+    if: github.repository == 'chadjara/apple-identifier-desktop' && github.event.repository.private == false && github.ref == 'refs/heads/security/finish-tech-testflight-1-3-1-1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify existing valid upload then link only existing Personal Testing internal group
+        env:
+          APPLE_API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
+          APPLE_API_KEY_ID: ${{ vars.APPLE_API_KEY_ID }}
+          APPLE_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+        run: |
+          node <<'JS'
+          const crypto=require('node:crypto');
+          const {APPLE_API_ISSUER:iss,APPLE_API_KEY_ID:kid,APPLE_PRIVATE_KEY:key}=process.env;
+          if(!iss||!kid||!key)throw Error('Existing credentials unavailable');
+          const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
+          const now=Math.floor(Date.now()/1000);
+          const signed=b64({alg:'ES256',kid,typ:'JWT'})+'.'+b64({iss,iat:now,exp:now+300,aud:'appstoreconnect-v1'});
+          let jwt;
+          try{jwt=signed+'.'+crypto.sign('sha256',Buffer.from(signed),{key:key.replace(/\\r\\n/g,'\n').replace(/\\n/g,'\n'),dsaEncoding:'ieee-p1363'}).toString('base64url')}catch{throw Error('Credential signing failed')}
+          async function request(path,params={},body) {
+            const uri=new URL('https://api.appstoreconnect.apple.com/v1/'+path);
+            for(const [name,value] of Object.entries(params))uri.searchParams.set(name,value);
+            const res=await fetch(uri,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+jwt,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),redirect:'error',signal:AbortSignal.timeout(20000)});
+            if(!res.ok)throw Error('Apple '+(body?'association':'read')+' HTTP '+res.status);
+            if(body){if(res.status!==204)throw Error('Unexpected association response');return;}
+            const value=await res.json();
+            if(value.links?.next)throw Error('Paginated response; no association made');
+            return value;
+          }
+          const exact=async()=>{
+            const v=await request('builds',{'filter[app]':'6834168810','filter[version]':'1.3.1.1',include:'preReleaseVersion',limit:'100'});
+            const trains=new Set((v.included||[]).filter(x=>x.type==='preReleaseVersions'&&x.attributes.version==='1.3.1'&&x.attributes.platform==='IOS').map(x=>x.id));
+            const matches=v.data.filter(b=>trains.has(b.relationships?.preReleaseVersion?.data?.id));
+            if(matches.length!==1)throw Error('Exact uploaded build not uniquely identified');
+            const b=matches[0];
+            console.log('Tech Identifier 1.3.1 (1.3.1.1) processing state: '+b.attributes.processingState);
+            if(b.attributes.processingState!=='VALID'||b.attributes.expired!==false||b.attributes.usesNonExemptEncryption!==false)throw Error('Build not valid, expired or existing export compliance is not false; no changes made');
+            console.log('Existing export compliance confirmed: non-exempt encryption false');
+            return b;
+          };
+          (async()=>{
+            const b=await exact();
+            const g=await request('betaGroups',{'filter[app]':'6834168810',limit:'100'});
+            const groups=g.data.filter(x=>x.attributes.name==='Personal Testing');
+            if(groups.length!==1||groups[0].attributes.isInternalGroup!==true)throw Error('Expected unique existing internal Personal Testing group');
+            const group=groups[0];
+            const path='betaGroups/'+encodeURIComponent(group.id)+'/relationships/builds';
+            const has=async()=>(await request(path,{limit:'200'})).data.some(x=>x.type==='builds'&&x.id===b.id);
+            if(await has())console.log('Existing internal Personal Testing group already has this exact build.');
+            else{
+              await request(path,{}, {data:[{type:'builds',id:b.id}]});
+              console.log('Apple accepted assignment of the already uploaded exact build to existing internal Personal Testing group.');
+              if(!(await has()))throw Error('Association accepted but membership not yet visible; do not repeat blindly');
+            }
+            console.log('Exact build linked to existing internal Personal Testing group.');
+            const d=await request('builds/'+encodeURIComponent(b.id)+'/buildBetaDetail');
+            console.log('Internal build state: '+String(d.data?.attributes?.internalBuildState));
+          })().catch(e=>{console.error(e.message);process.exit(1)});
+          JS
